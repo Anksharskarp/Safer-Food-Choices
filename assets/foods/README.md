@@ -1,6 +1,9 @@
 # Food photography
 
 These photographs are bundled for offline browsing under the [Unsplash License](https://unsplash.com/license). The linked CDN identifiers identify the originals. Illustrations show the type of food. Check the USDA preparation on the portion screen.
+
+When adding photography, verify reuse rights and keep a source link here. Match the filename and [photo mapping](../../src/photographs.ts) to a stable [catalog ID](../../docs/data.md). Inspect thumbnail and full-width crops offline. Keep these images separate from the [evaluation set](../../docs/testing.md#photo-regression-set).
+
 - [avocado](https://images.unsplash.com/photo-1601039641847-7857b994d704)
 - [apple](https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6)
 - [banana](https://images.unsplash.com/photo-1603833665858-e61d17a86224)

@@ -1,5 +1,11 @@
 # Form and reach
 
+## Implement and review a screen
+
+Use [shared controls](../src/ui.tsx) and [design tokens](../src/tokens.ts) for typography, spacing, contrast and touch targets. Test a long food name, missing data, the keyboard, large text and a screen reader. Keep the primary action reachable and secondary actions in the scrolling content. Inspect the change on both native platforms. Refresh [store images](../store/README.md#recapture) if they show the changed flow.
+
+## Layout decisions
+
 Compared paired camera and result sketches in a 375 × 730 Chrome harness. Used light and dark tomato photos and a three-line soup name. With controls high in the viewfinder and the title directly on the image, white text disappeared against the pale tomato background. A lower shutter, solid control strips and a separate paper title kept both readable. Use full-width, edge-to-edge images and let long names wrap. Keep actions near the bottom and make content scroll independently.
 
 The mark is a cut tomato with two winding chambers and three seeds. The launch artwork comes from assets/mark.svg. The interface uses DM Sans and Lucide.

@@ -10,19 +10,24 @@ A pale photo of three vine tomatoes nearly tied with cherries and triggers manua
 
 ## Rebuild text vectors or run a photo check
 
-Use Python 3.12 in a virtual environment. The repository already contains the vision graph and vectors. These downloads are only for regenerating them.
+Use Python 3.12 in a virtual environment. The repository already contains the vision graph and vectors. Only the host comparison and vector rebuild need the text-model downloads.
 
 ```sh
-pip install numpy==2.5.5 pillow==13.0.0 tokenizers==0.21.4 onnxruntime==1.32.0
-model=https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/6b7c523703ae26e39be4b03774966f8571c7f523
 work=$(mktemp -d)
+python3.12 -m venv "$work/venv"
+"$work/venv/bin/python" -m pip install numpy==2.5.5 pillow==13.0.0 tokenizers==0.21.4 onnxruntime==1.32.0
+model=https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/6b7c523703ae26e39be4b03774966f8571c7f523
 curl -fL "$model/tokenizer.json" -o "$work/tokenizer.json"
 curl -fL "$model/onnx/text_model_quantized.onnx" -o "$work/text_model_quantized.onnx"
-# Write prototypes only when intentionally changing the vocabulary.
-python scripts/recognition.py "$work"
-# With photo paths, the script verifies the saved vectors before evaluating.
-python scripts/recognition.py "$work" /path/to/photo.jpg
+# Check the saved vectors against a local test photo without overwriting them.
+"$work/venv/bin/python" scripts/recognition.py "$work" /path/to/photo.jpg
 npm test
 ```
 
-The script prints raw candidates, including rejection prompts marked with a question mark. The app applies the gates in src/recognition.ts. No network inference or filename-based prediction is used.
+Replace the photo path with an image you have permission to test. For an intentional vocabulary change, edit [the prompt definitions](../scripts/recognition.py) and run the following **before** the photo check. Omitting all photo paths overwrites `data/prototypes.json`.
+
+```sh
+"$work/venv/bin/python" scripts/recognition.py "$work"
+```
+
+The script prints raw candidates, including rejection prompts marked with a question mark. The app applies the gates in src/recognition.ts. No network inference or filename-based prediction is used. Compare results with the [photo regression set](testing.md#photo-regression-set), test both native bridges and [remove the scratch directory](workspace.md#files-to-retain) after review.

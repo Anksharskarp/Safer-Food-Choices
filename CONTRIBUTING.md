@@ -2,24 +2,36 @@
 
 Start with the [setup](README.md), [architecture](docs/architecture.md) and [device checks](docs/testing.md). Pick one user-visible problem or reproducible engineering failure. Describe the starting state, the action, the observed result and the expected result. Search for an existing implementation and test before adding a new abstraction.
 
+## Choose your environment
+
+Use an emulator or simulator for everyday changes. CI and a fresh contributor checkout need no Apple team variable. For physical iOS builds, read [signing and ownership](docs/signing.md). Pip’s authorized publisher is **William Zhang (Individual), team `3CWB876YY4`**. Keep the company membership and free Personal Team out of Pip. Registration, account changes and publishing belong to the authorized maintainer.
+
+| Change | Rebuild or restart |
+| --- | --- |
+| Screen, TypeScript or tokens | Save with Metro running. Reopen the flow and repeat the failing steps. |
+| Native module, app config, dependency or permission | Check the lockfile and [workspace instructions](docs/workspace.md), regenerate the affected project as needed, then rebuild the development client. Verify signing again. |
+| Bundled catalog or recognition prompts | Follow [data](docs/data.md) and [model](docs/model.md), regenerate affected assets and test a populated upgrade and a fresh release. |
+| Listing or release | Follow the [release checklist](docs/release.md) and [store guide](store/README.md). |
+
 ## Work in small changes
 
 1. Check `git status --short --branch`. Preserve local work and use a topic branch. Reproduce the problem on the base revision.
 2. Add a regression case near the behavior. For a diary change, cover the stored record after reopening and at least one failure or undo path. For a UI fix, capture the failing state with test data.
 3. Keep Expo Router screens thin. Put pure rules in src, shared controls in src/ui.tsx and visual constants in src/tokens.ts. Keep native integrations in modules, outside generated projects. Make changes small enough to explain line by line.
-4. Run the checks below. Read the entire staged diff, including generated data, lockfile changes and new files. Split unrelated changes into separate commits.
+4. Install from the lockfile on a fresh checkout or when dependencies change. Run the checks below. Read the entire staged diff, including generated data, lockfile changes and new files. Split unrelated changes into separate commits.
 5. Document behavior, limitations and reproduction steps where someone maintaining that feature will look. Use the [cleanup guide](docs/workspace.md) before handoff.
 
 ```sh
 npm ci
 npm run format
 npm run verify
+npm run check:store
 git diff --check
 git diff --cached --check
 git diff --cached --stat
 ```
 
-Verification runs strict TypeScript, lint, formatting checks and Node tests against the shipped database. Run `npm run check:store` for listing changes. Native smoke tests remain separate. Record which configurations actually ran, including any failures and untested devices.
+Verification runs strict TypeScript, lint, formatting checks and Node tests against the shipped database. The store check validates the committed listing images. Both checks run in [CI](.github/workflows/verify.yml). Native smoke tests remain separate. Record which configurations actually ran, including any failures and untested devices.
 
 ## Evidence expected in review
 
@@ -39,5 +51,5 @@ The submitter owns every line, source, test result and asset. The same standard 
 
 - Remove placeholders, fake predictions, unused fallbacks, generic comments, speculative wrappers, unrelated formatting and copied boilerplate. Explain only a decision or constraint that the code cannot convey.
 - Verify citations at the primary source. Never invent ingredients, nutrition values, measurements, licenses or device results. A screenshot must come from the running app. Include a concrete failure case for every claimed fix.
-- Keep personal data, private photos, account IDs, signing files, tokens and logs with device identifiers out of issues, prompts, commits and screenshots. Use fictional fixtures. Explain permission changes before asking anyone to test.
+- Keep personal data, private photos, login emails, private account identifiers, signing files, tokens and logs with device identifiers out of issues, prompts, commits and screenshots. Use fictional fixtures. Explain permission changes before asking anyone to test.
 - Keep the review focused. A concise report of a missed case helps reviewers more than a broad assurance that everything works. Say exactly what remains unverified.
