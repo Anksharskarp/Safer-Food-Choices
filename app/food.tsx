@@ -1,0 +1,155 @@
+import { useState } from 'react'
+import { View, Image } from 'react-native'
+import { useLocalSearchParams, router } from 'expo-router'
+import { Bookmark, CheckCircle2, ChevronDown, Plus } from 'lucide-react-native'
+import { Page, T, Button, LinkText, Amounts, Row, styles as u } from '../src/ui'
+import { byId, asFood, mealFoods } from '../src/catalog'
+import { flag, portion, recipe, useDiary, home } from '../src/store'
+import { dayKey } from '../src/journal'
+import { foodRisk, labelIdea } from '../src/labels'
+import { rank } from '../src/rank'
+import { size } from '../src/tokens'
+
+export default function Food() {
+  const { id, photo, confirmed } = useLocalSearchParams<{
+    id: string
+    photo?: string
+    confirmed?: string
+  }>()
+  const state = useDiary()
+  const [source, setSource] = useState(false)
+  const [expanded, expand] = useState(false)
+  const find = state.finds.find((f) => f.item.id === id)
+  const food = byId[id]
+  const item = food ? asFood(id) : find?.item
+  if (!item)
+    return (
+      <Page title="Food">
+        <T>Find unavailable.</T>
+      </Page>
+    )
+  const meal = mealFoods.includes(id) || !!item.label
+  const saved = state.saved.includes(id)
+  const have = state.pantry.includes(id)
+  const risk = food && foodRisk(id, state.prefs.avoid)
+  const ideas = food ? rank(state, dayKey(), id) : []
+  const advice = item.label
+    ? labelIdea(item.label, state.prefs.avoid)
+    : risk
+      ? (risk.possible ? 'A typical version may include ' : 'The food record matches ') +
+        '“' +
+        risk.word +
+        '” on your avoid list. Check the package or ask the cook.'
+      : meal
+        ? 'Check how this was prepared before using the typical portion values.'
+        : (ideas[0]?.recipe.idea ?? 'No matching recipes with your current preferences.')
+  const label = item.label
+  return (
+    <Page
+      title={confirmed ? 'Confirmed' : 'Field guide'}
+      top={
+        photo ? (
+          <Image source={{ uri: photo }} style={{ width: '100%', height: size.hero }} />
+        ) : undefined
+      }
+      footer={
+        meal ? (
+          <Button title="Log meal" onPress={() => portion(item)} />
+        ) : ideas.length && !expanded ? (
+          <Button title="Find recipes" onPress={() => expand(true)} />
+        ) : undefined
+      }
+    >
+      <T kind="hero">{item.name}</T>
+      <T kind="section" tone={risk ? 'alert' : 'ink'}>
+        {advice}
+      </T>
+      {label && !label.complete && !advice.includes('incomplete') && (
+        <T tone="alert">The ingredient list is incomplete. Check the full package.</T>
+      )}
+      {expanded && (
+        <View>
+          {ideas.map(({ recipe: r, reason }) => (
+            <Row
+              title={r.name}
+              key={r.id}
+              detail={r.minutes + ' min · ' + reason}
+              onPress={() => recipe(r.id)}
+            />
+          ))}
+        </View>
+      )}
+      <View style={u.wrap}>
+        <LinkText
+          icon={Bookmark}
+          title={saved ? 'Saved' : 'Save'}
+          active={saved}
+          onPress={() => flag('saved', id)}
+        />
+        <LinkText
+          icon={CheckCircle2}
+          title="On hand"
+          active={have}
+          onPress={() => flag('pantry', id)}
+        />
+      </View>
+      {!meal && <LinkText title="Log portion" onPress={() => portion(item)} />}
+      {meal && !!ideas.length && !expanded && (
+        <LinkText title="Find recipes" onPress={() => expand(true)} />
+      )}
+      {confirmed && (
+        <View style={u.wrap}>
+          <LinkText icon={Plus} title="Scan another" onPress={() => home()} />
+          {!label && (
+            <LinkText
+              title="Add another item"
+              onPress={() => router.push({ pathname: '/review', params: { photo: photo ?? '' } })}
+            />
+          )}
+        </View>
+      )}
+      <LinkText
+        title="Source & nutrients"
+        icon={ChevronDown}
+        active={source}
+        onPress={() => setSource(!source)}
+      />
+      {source && (
+        <>
+          {find && (
+            <T>
+              {find.source === 'photo'
+                ? 'Photo suggested ' +
+                  (find.suggested.map((k) => byId[k].name).join(', ') || 'no clear match') +
+                  '. '
+                : find.source === 'typed'
+                  ? 'Entered by name. '
+                  : 'Reviewed from a package. '}
+              You confirmed {item.name}.
+            </T>
+          )}
+          {food ? (
+            <>
+              <T>
+                USDA FoodData Central · {food.fdc} · {food.date}
+              </T>
+              <T>{food.description}</T>
+              <T>Typical values per 100 g. A photo cannot verify ingredients or preparation.</T>
+            </>
+          ) : (
+            label && (
+              <>
+                <T>Ingredients · {label.ingredients || 'Unknown'}</T>
+                <T>Contains · {label.contains || 'Not recorded'}</T>
+                <T>May contain · {label.may || 'Not recorded'}</T>
+                <T>Per serving · {label.serving}</T>
+              </>
+            )
+          )}
+          <Amounts values={item.values} />
+        </>
+      )}
+      {confirmed && <LinkText title="Done" onPress={() => home()} />}
+    </Page>
+  )
+}

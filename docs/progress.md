@@ -20,3 +20,7 @@ Generated 106 foods from the pinned USDA archive. Mapped CLIP to 91 food and 24 
 ## Kitchen logic
 
 36 recipes link back to every food. Real SQLite tests cover pantry, planning, duplicate log protection, partial values, correction, undo and deletion. Fixed two recipe IDs caught by validation. Five test groups pass. iOS Release linked the native library and copied vision.onnx into the app. Android compilation and screen integration remain.
+
+## App flows
+
+Built Scan, photo and label review, linked results and recipes, portions, Today, Index and settings. Android arm64 Debug compiled. iOS Simulator Release installed and launched. Inspected a cold launch recording at eight frames per second. TypeScript and ESLint pass. Next verify interactive flows, adjust layout and retest release builds.
