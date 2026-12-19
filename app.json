@@ -1,7 +1,49 @@
 {
- "expo":{
- "name":"Pip","slug":"pip-field-guide","scheme":"pipguide","version":"1.0.0","orientation":"portrait","userInterfaceStyle":"light","icon":"./assets/mark.png","backgroundColor":"#F8F6EF",
- "ios":{"bundleIdentifier":"app.pip.fieldguide","infoPlist":{"ITSAppUsesNonExemptEncryption":false}},
- "android":{"package":"app.pip.fieldguide","allowBackup":false,"blockedPermissions":["android.permission.RECORD_AUDIO","android.permission.READ_MEDIA_IMAGES","android.permission.READ_MEDIA_VIDEO"]},
- "plugins":["expo-router","expo-sqlite",["expo-camera",{"microphonePermission":false,"recordAudioAndroid":false,"cameraPermission":"Photograph food and package labels for offline review.","barcodeScannerEnabled":false}],["expo-image-picker",{"microphonePermission":false,"photosPermission":"Choose food or label photos to review on this device."}],["expo-splash-screen",{"image":"./assets/mark.png","imageWidth":88,"backgroundColor":"#F8F6EF"}]]
- }}
+  "expo": {
+    "name": "Pip",
+    "slug": "pip-field-guide",
+    "scheme": "pipguide",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/mark.png",
+    "backgroundColor": "#F8F6EF",
+    "ios": {
+      "bundleIdentifier": "app.pip.fieldguide",
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "app.pip.fieldguide",
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      [
+        "expo-camera",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "cameraPermission": "Photograph food and package labels for offline review.",
+          "barcodeScannerEnabled": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "microphonePermission": false,
+          "photosPermission": "Choose food or label photos to review on this device."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        { "image": "./assets/mark.png", "imageWidth": 88, "backgroundColor": "#F8F6EF" }
+      ]
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { View, Image } from 'react-native'
+import { View, Image, useWindowDimensions } from 'react-native'
 import { useLocalSearchParams, router } from 'expo-router'
 import { Bookmark, CheckCircle2, ChevronDown, Plus } from 'lucide-react-native'
 import { Page, T, Button, LinkText, Amounts, Row, styles as u } from '../src/ui'
@@ -17,6 +17,8 @@ export default function Food() {
     photo?: string
     confirmed?: string
   }>()
+  const { height, fontScale } = useWindowDimensions()
+  const heroHeight = Math.min(size.hero, height * (fontScale > 1.25 ? 0.27 : 0.32))
   const state = useDiary()
   const [source, setSource] = useState(false)
   const [expanded, expand] = useState(false)
@@ -51,10 +53,11 @@ export default function Food() {
   const label = item.label
   return (
     <Page
-      title={confirmed ? 'Confirmed' : 'Field guide'}
+      key={expanded ? 'list' : 'summary'}
+      title={expanded ? 'Recipes' : confirmed ? 'Confirmed' : 'Field guide'}
       top={
-        sessionShot(photo) ? (
-          <Image source={{ uri: photo }} style={{ width: '100%', height: size.hero }} />
+        !expanded && sessionShot(photo) ? (
+          <Image source={{ uri: photo }} style={{ width: '100%', height: heroHeight }} />
         ) : undefined
       }
       footer={
@@ -74,6 +77,7 @@ export default function Food() {
       )}
       {expanded && (
         <View>
+          <LinkText title="Back to food" onPress={() => expand(false)} />
           {ideas.map(({ recipe: r, reason }) => (
             <Row
               title={r.name}

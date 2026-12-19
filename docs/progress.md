@@ -28,3 +28,7 @@ Built Scan, photo and label review, linked results and recipes, portions, Today,
 ## Release checks and refinements
 
 XCTest exercised the tomato photo through confirmation, pantry, toast, beans, a bread-free lunch, planning and logging in iOS Release. Apple Vision read the printed test label with separate soy and milk statements. Android Release opened offline at 360 × 640 dp and 145% font scale. Denial left import available. Import exposed an R8 rename of TensorInfo. Added a consumer keep rule and started retesting. Separated the generated SQLite catalog from the diary, aligned secondary actions, protected temporary images and added portion-sensitive ranking and scaling tests.
+
+## Verified builds
+
+The R8 fix passed an offline Android release retest. Both native debug and release configurations compiled. The final iOS release repeated the kitchen flow after local deletion. Blurred label review asked for a clearer photo. Android OCR, manual cannellini lookup and the system settings route worked with camera access denied. Adjusted image height to keep secondary actions visible on a short screen with enlarged text. All six automated test groups, lint, strict types and formatting passed. See [device checks](testing.md) for the remaining physical-device pass.

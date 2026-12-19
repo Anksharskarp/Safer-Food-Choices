@@ -88,7 +88,7 @@ export function Tap({
           minHeight: size.touch,
           minWidth: size.touch,
           justifyContent: 'center',
-          opacity: disabled ? 0.5 : pressed ? 0.62 : 1,
+          opacity: disabled ? 0.65 : pressed ? 0.8 : 1,
         },
         style,
       ]}

@@ -22,7 +22,7 @@ import { useDiary, update, undo, detail, recipe, edit, portion } from './store'
 function Title({ title }: { title: string }) {
   return (
     <View style={u.between}>
-      <T kind="hero" accessibilityRole="header">
+      <T kind="hero" style={{ flexShrink: 1 }} accessibilityRole="header">
         {title}
       </T>
       <IconButton label="Settings" icon={Settings2} onPress={() => router.push('/settings')} />
