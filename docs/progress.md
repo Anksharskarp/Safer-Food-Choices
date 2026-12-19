@@ -44,3 +44,5 @@ Search and photo correction now reach all USDA records, with a name-only fallbac
 The cleanup command previews disposable directories and preserves release artifacts, source and dependencies. A temporary Git fixture verifies preview, repeat cleanup and refusal on tracked or linked paths.
 
 All recipe rows, including prepared foods and swaps, now lead back to the dish. Reverse lookup carries the selected substitute into the recipe. Tested every edge and reran the release builds.
+
+The store package has 14 iPhone and 18 Android captures plus Play listing graphics. The format check passed for 34 images. The archive matched every tracked PNG. Both final simulator runs reproduced their original screenshots.

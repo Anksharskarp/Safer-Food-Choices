@@ -13,7 +13,8 @@
     "format": "prettier --write app src tests",
     "postinstall": "bash scripts/ios-runtime.sh",
     "clean": "node scripts/clean.mjs",
-    "verify": "npm run check && npm run lint && prettier --check app src tests scripts/*.mjs && npm test"
+    "verify": "npm run check && npm run lint && prettier --check app src tests scripts/*.mjs && npm test",
+    "check:store": "node scripts/check-store.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/dm-sans": "0.4.2",
