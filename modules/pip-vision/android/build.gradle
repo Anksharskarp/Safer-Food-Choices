@@ -6,6 +6,7 @@ group = 'app.pip.vision'
 version = '1.0.0'
 android {
   namespace "app.pip.vision"
+  defaultConfig { consumerProguardFiles "consumer-rules.pro" }
   sourceSets.main.assets.srcDirs += ["../model"]
 }
 dependencies {

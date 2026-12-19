@@ -347,7 +347,7 @@ export const recipes: Recipe[] = [
     'flour:85 spinach:100:kale garlic:5 oil:10',
     'Pile garlicky greens on hot flatbread.',
     'Knead flour with 50 ml warm water to a smooth dough. Rest 10 minutes.',
-    'Roll into two thin rounds. Cook in a hot dry skillet until cooked through and browned on both sides.',
+    'Roll into two thin rounds per serving. Cook in a hot dry skillet until cooked through and browned on both sides.',
     'Sauté chopped greens and minced garlic in oil until tender. Spoon onto the bread.',
   ),
   dish(
@@ -369,3 +369,7 @@ export const recipes: Recipe[] = [
     'Toss arugula with lemon and oil. Lift onto the pizza just before serving.',
   ),
 ]
+
+export function scaleStep(instruction: string, servings: number) {
+  return instruction.replace(/(\d+) ml/g, (_, n: string) => Number(n) * servings + ' ml')
+}

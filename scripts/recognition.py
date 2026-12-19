@@ -1,5 +1,5 @@
 """Rebuild CLIP prototypes. Pass optional paths to evaluate local images."""
-import json, sys, time
+import sqlite3, json, sys, time
 from pathlib import Path
 import numpy as np
 import onnxruntime as ort
@@ -7,7 +7,9 @@ from PIL import Image, ImageOps
 from tokenizers import Tokenizer
 
 folder = Path(sys.argv[1])
-foods = json.loads(Path('data/foods.v1.json').read_text())
+db = sqlite3.connect('file:data/foods-v1.db?mode=ro', uri=True)
+db.row_factory = sqlite3.Row
+foods = db.execute('SELECT id, name FROM food ORDER BY rowid')
 skip = 'white-rice lemon lime oil flour vinegar black-pepper paprika cumin honey maple cocoa cinnamon butter milk'.split()
 labels = {f['id']:f['name'].lower() for f in foods if f['id'] not in skip}
 labels.update({'tomato':'fresh tomatoes','rice':'rice','pepper':'a red bell pepper','pizza':'a pizza',

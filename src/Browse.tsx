@@ -42,7 +42,7 @@ export function Guide({ choose }: { choose?: (item: Item) => void }) {
   )
   const list = recipes.filter(
     (r) =>
-      matches(query, r.name, ...r.items.map((i) => byId[i.id].name)) &&
+      matches(query, r.name, ...r.items.flatMap((i) => [byId[i.id].name, byId[i.id].aliases])) &&
       (mode === 'Recipes' || (mode === 'Saved' && state.saved.includes(r.id))),
   )
   const finds = state.finds.filter(
@@ -199,14 +199,18 @@ export function Today({ requested, nonce }: { requested?: string; nonce?: string
   const [swap, setSwap] = useState(0)
 
   useEffect(() => {
-    const refresh = () => setToday(dayKey())
+    const refresh = () => {
+      const now = dayKey()
+      if (now !== today && day === today) set({ day: now, nonce })
+      setToday(now)
+    }
     const timer = setInterval(refresh, 30000)
     const sub = AppState.addEventListener('change', refresh)
     return () => {
       clearInterval(timer)
       sub.remove()
     }
-  }, [])
+  }, [today, day, nonce])
   const entries = state.entries.filter((e) => e.day === day)
   const eaten = entries.filter((e) => !e.planned)
   const plans = entries.filter((e) => e.planned)
@@ -221,7 +225,6 @@ export function Today({ requested, nonce }: { requested?: string; nonce?: string
           icon={ChevronLeft}
           onPress={() => {
             setDay(shiftDay(day, -1))
-            setSwap(0)
           }}
         />
         <Tap style={u.fill} label="Return to today" onPress={() => setDay(today)}>
@@ -239,7 +242,6 @@ export function Today({ requested, nonce }: { requested?: string; nonce?: string
           icon={ChevronRight}
           onPress={() => {
             setDay(shiftDay(day, 1))
-            setSwap(0)
           }}
         />
       </View>

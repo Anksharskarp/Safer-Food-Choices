@@ -1,14 +1,26 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
-import { foods, search, byId, asFood, asMeal, byRecipe } from '../src/catalog'
-import { recipes } from '../src/recipes'
+import {
+  loadCatalog,
+  type RecordRow,
+  foods,
+  search,
+  byId,
+  asFood,
+  asMeal,
+  byRecipe,
+} from '../src/catalog'
+import { recipes, scaleStep } from '../src/recipes'
 import { rank } from '../src/rank'
 import { parseLabel, labelConflict, labelIdea, foodRisk } from '../src/labels'
 import { dayKey, shiftDay, initial, journal, totals, type Entry, type DB } from '../src/journal'
 import { identify } from '../src/recognition'
 import vectors from '../data/prototypes.json'
 
+const guide = new DatabaseSync('data/foods-v1.db', { readOnly: true })
+loadCatalog(guide.prepare('SELECT * FROM food').all() as RecordRow[])
+guide.close()
 function open() {
   const conn = new DatabaseSync(':memory:')
   const db: DB = {
@@ -84,6 +96,8 @@ test('correct a find, check pantry, follow reverse link, plan, log twice, edit, 
     totals(j.put({ ...lunch, amount: 0.5 }, 'edit').entries).values.kcal,
     lunch.item.values.kcal! * 0.5,
   )
+  assert.notEqual(rank(j.read(), day)[0].recipe.id, after)
+  assert.equal(rank(j.put(lunch, 'edit'), day)[0].recipe.id, after)
   assert.equal(rank(j.undo('1'), day)[0].recipe.id, before)
   const replaced = j.put({ ...lunch, item: asFood('banana') }, 'replace')
   assert.equal(replaced.entries[0].item.id, 'banana')
@@ -134,4 +148,18 @@ test('serving sizes, unknowns, local calendar and rollback', () => {
   const { j } = open()
   assert.throws(() => j.put({ ...lunch, amount: -1 }, 'add'))
   assert.deepEqual(j.read(), initial())
+})
+
+test('scaling preserves preparation times and weights', () => {
+  assert.equal(scaleStep('Add 150 ml and cook 10 minutes.', 3), 'Add 450 ml and cook 10 minutes.')
+  const toast = asMeal('toast', byRecipe.toast.items)
+  assert.equal(
+    toast.values.kcal,
+    byId.tomato.values.kcal! * 1.2 +
+      byId['white-beans'].values.kcal! +
+      byId.bread.values.kcal! * 0.6,
+  )
+  assert(!foodRisk('pb', ['milk']))
+  assert(foodRisk('tomato', ['tomatoes']))
+  assert(foodRisk('tuna', ['fish']))
 })

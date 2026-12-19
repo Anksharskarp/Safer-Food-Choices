@@ -24,6 +24,7 @@ export const update = (fn: (s: State) => void) => sync(db.update(fn))
 export const put = (...args: Parameters<typeof db.put>) => sync(db.put(...args))
 export const undo = (id: string) => sync(db.undo(id))
 export function clear() {
+  drafts.clear()
   sync(db.clear())
 }
 export const toggle = (list: string[], id: string) =>
@@ -52,9 +53,17 @@ export function portion(item: Item, plan = false, amount: number | null = null, 
   const entry: Entry = { id: uid(), item, day, planned: plan, meal: 'Lunch', amount }
   edit({ entry, action: 'add' })
 }
+const drafts = new Map<string, Draft>()
+export function getDraft(id: string) {
+  return drafts.get(id)
+}
 export function edit(draft: Draft) {
-  router.push({ pathname: '/portion', params: { draft: JSON.stringify(draft) } })
+  const key = uid()
+  drafts.clear()
+  drafts.set(key, draft)
+  router.push({ pathname: '/portion', params: { draft: key } })
 }
 export function home(tab = 'Scan', day = dayKey()) {
+  drafts.clear()
   router.dismissTo({ pathname: '/', params: { tab, day, nonce: uid() } })
 }

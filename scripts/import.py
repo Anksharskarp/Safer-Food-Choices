@@ -1,5 +1,5 @@
 """Build the versioned offline catalog from the original USDA archive."""
-import csv, hashlib, io, json, sys, zipfile
+import sqlite3, csv, hashlib, io, json, sys, zipfile
 from pathlib import Path
 
 archive = Path(sys.argv[1])
@@ -28,4 +28,18 @@ for r in rows('food_nutrient'):
     if r['fdc_id'] in catalog and r['nutrient_id'] in keys:
         catalog[r['fdc_id']]['values'][keys[r['nutrient_id']]] = float(r['amount'])
 assert len(catalog) == len(Path('scripts/foods.txt').read_text().splitlines())
-Path('data/foods.v1.json').write_text(json.dumps(list(catalog.values()),indent=2)+'\n')
+db = sqlite3.connect(':memory:')
+db.executescript("""
+PRAGMA user_version = 1;
+CREATE TABLE food (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, fdc INTEGER UNIQUE NOT NULL,
+  description TEXT NOT NULL, date TEXT NOT NULL, aliases TEXT NOT NULL,
+  kcal REAL, protein REAL, fiber REAL, sodium REAL
+);
+""")
+for food in catalog.values():
+    amounts = food.pop('values')
+    db.execute('INSERT INTO food VALUES (?,?,?,?,?,?,?,?,?,?)',
+               (*food.values(), *(amounts.get(k) for k in keys.values())))
+db.commit()
+Path('data/foods-v1.db').write_bytes(db.serialize())

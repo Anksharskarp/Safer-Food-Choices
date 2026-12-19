@@ -129,7 +129,7 @@ export function LinkText({
   active?: boolean
 }) {
   return (
-    <Tap selected={active} onPress={onPress} style={styles.row}>
+    <Tap selected={active} onPress={onPress} style={[styles.row, { justifyContent: 'flex-start' }]}>
       {active ? (
         <Check color={c.leaf} size={21} />
       ) : Icon ? (

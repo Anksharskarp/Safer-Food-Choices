@@ -52,7 +52,7 @@ export function Scan({ visible }: { visible: boolean }) {
   async function take(importing = false) {
     if (busy) return
     if (!importing && !granted) {
-      if (permission?.canAskAgain === false) await Linking.openSettings()
+      if (permission?.status === 'denied') await Linking.openSettings()
       else await ask()
       return
     }
@@ -64,7 +64,7 @@ export function Scan({ visible }: { visible: boolean }) {
     try {
       const shot = importing
         ? await choosePhoto()
-        : await camera.current?.takePictureAsync({ quality: 0.95, shutterSound: false })
+        : await camera.current?.takePictureAsync({ quality: 0.95 })
       if (shot) review(await prepare(shot), label)
     } catch {
       Alert.alert('Couldn’t open this photo', 'Try another photo or type a food name.')
@@ -175,7 +175,9 @@ export function Scan({ visible }: { visible: boolean }) {
           label={label ? 'Type label' : 'Type food name'}
         >
           <Search color={c.ink} size={26} />
-          <T kind="small">{fontScale > 1.25 || height < 680 ? 'Type' : 'Type name'}</T>
+          <T kind="small">
+            {fontScale > 1.25 || height < 680 ? 'Type' : label ? 'Type label' : 'Type name'}
+          </T>
         </Tap>
       </View>
     </View>

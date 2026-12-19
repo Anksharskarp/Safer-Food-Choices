@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { View, Image, ActivityIndicator } from 'react-native'
+import { View, Image, ActivityIndicator, useWindowDimensions } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import {
   ArrowUp,
@@ -10,13 +10,14 @@ import {
   ZoomOut,
   Crop,
 } from 'lucide-react-native'
-import { type Shot, crop, recognize } from './photos'
+import { sessionShot, type Shot, crop, recognize } from './photos'
 import { Page, T, Button, Tap, Field, LinkText, IconButton, Row, styles as u } from './ui'
 import { color as c, size } from './tokens'
 import { asFood, byId, search } from './catalog'
 import { home, remember } from './store'
 
 export function CropPhoto({ shot, onSave }: { shot: Shot; onSave: (shot: Shot) => void }) {
+  const { width } = useWindowDimensions()
   const [zoom, setZoom] = useState(1)
   const [x, setX] = useState(0.5)
   const [y, setY] = useState(0.5)
@@ -39,8 +40,8 @@ export function CropPhoto({ shot, onSave }: { shot: Shot; onSave: (shot: Shot) =
     <View>
       <View
         style={{
-          width: '100%',
-          maxHeight: size.hero,
+          maxWidth: '100%',
+          height: Math.min(size.hero, ((width - 44) * shot.height) / shot.width),
           aspectRatio: shot.width / shot.height,
           alignSelf: 'center',
           overflow: 'hidden',
@@ -92,15 +93,13 @@ export function CropPhoto({ shot, onSave }: { shot: Shot; onSave: (shot: Shot) =
 }
 export function Review() {
   const params = useLocalSearchParams<{ shot?: string; photo?: string }>()
-  const [shot, setShot] = useState<Shot | undefined>(() =>
-    params.shot ? JSON.parse(params.shot) : undefined,
-  )
+  const [shot, setShot] = useState<Shot | undefined>(() => sessionShot(params.shot))
   const [query, setQuery] = useState('')
   const [matches, setMatches] = useState<string[]>([])
   const [busy, setBusy] = useState(!!shot)
   const [error, setError] = useState(false)
   const [chosen, setChosen] = useState('')
-  const uri = shot?.uri || params.photo
+  const uri = shot?.uri || sessionShot(params.photo)?.uri
   useEffect(() => {
     if (!shot) return
     let live = true
@@ -130,7 +129,7 @@ export function Review() {
     <Page
       title={shot ? 'Review photo' : 'Identify food'}
       footer={
-        chosen ? (
+        chosen && !query.trim() ? (
           <Button title={'Confirm ' + byId[chosen].name} onPress={() => confirm(chosen)} />
         ) : null
       }

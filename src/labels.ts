@@ -10,7 +10,7 @@ export function parseLabel(text: string): Label {
   const values: Values = {}
   for (const k of Object.keys(patterns) as (keyof Values)[]) {
     const m = text.match(patterns[k])
-    if (m) values[k] = Number(m[1])
+    if (m && Number.isFinite(Number(m[1]))) values[k] = Number(m[1])
   }
   const sections = text.split(
     /\b(may\s+contain(?:s)?|contains?|ingredients?|nutrition facts)\b\s*:?\s*/i,
@@ -69,13 +69,27 @@ const groups: Record<string, string[]> = {
 export function conflict(text: string, avoid: string[]) {
   const normalized = ' ' + clean(text) + ' '
   for (const raw of avoid) {
-    const term = clean(raw).replace(/s$/, '')
+    const term = clean(raw).replace(/ies$/, 'y').replace(/oes$/, 'o').replace(/s$/, '')
     if (!term) continue
     const key = term === 'dairy' ? 'milk' : term === 'nut' ? 'tree nut' : term
-    const terms = [term, key, ...(groups[key] ?? []), ...(term === 'nut' ? ['peanut'] : [])]
+    const terms = [
+      clean(raw),
+      term,
+      key,
+      ...(groups[key] ?? []),
+      ...(term === 'nut' ? ['peanut'] : []),
+    ]
     for (const word of terms) {
       const hit = normalized.match(new RegExp(' (' + word + '(?:s|es)?) '))
-      if (hit) return { word: hit[1], term: raw }
+      if (hit) {
+        if (
+          key === 'milk' &&
+          word === 'butter' &&
+          !/ butter /.test(normalized.replace(/ (peanut|almond|cocoa|cashew) butter /g, ' '))
+        )
+          continue
+        return { word: hit[1], term: raw }
+      }
     }
   }
 }
@@ -91,15 +105,18 @@ export function labelConflict(label: Label, avoid: string[]) {
 }
 const possible: Record<string, string> = {
   hummus: 'sesame',
-  pizza: 'wheat milk',
+  pizza: 'wheat milk soy',
   soup: 'milk wheat',
   bread: 'soy milk egg sesame',
   chocolate: 'milk soy tree nuts',
   tortilla: 'wheat',
   pasta: 'egg',
+  oats: 'gluten',
+  oatmeal: 'gluten',
 }
 export function foodRisk(id: string, avoid: string[]) {
   const food = byId[id]
+  if (!food) return
   const match = conflict([food.name, food.aliases].join(' '), avoid)
   if (match) return { ...match, possible: false }
   const maybe = conflict(possible[id] ?? '', avoid)

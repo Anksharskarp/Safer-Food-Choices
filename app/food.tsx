@@ -8,6 +8,7 @@ import { flag, portion, recipe, useDiary, home } from '../src/store'
 import { dayKey } from '../src/journal'
 import { foodRisk, labelIdea } from '../src/labels'
 import { rank } from '../src/rank'
+import { sessionShot } from '../src/photos'
 import { size } from '../src/tokens'
 
 export default function Food() {
@@ -42,13 +43,17 @@ export default function Food() {
         '” on your avoid list. Check the package or ask the cook.'
       : meal
         ? 'Check how this was prepared before using the typical portion values.'
-        : (ideas[0]?.recipe.idea ?? 'No matching recipes with your current preferences.')
+        : ((ideas[0] &&
+            (ideas[0].recipe.items[0].id === id
+              ? ideas[0].recipe.idea
+              : 'Try it in ' + ideas[0].recipe.name.toLowerCase() + '.')) ??
+          'No matching recipes with your current preferences.')
   const label = item.label
   return (
     <Page
       title={confirmed ? 'Confirmed' : 'Field guide'}
       top={
-        photo ? (
+        sessionShot(photo) ? (
           <Image source={{ uri: photo }} style={{ width: '100%', height: size.hero }} />
         ) : undefined
       }

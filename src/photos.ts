@@ -1,4 +1,4 @@
-import { File, Paths } from 'expo-file-system'
+import { File, Paths, Directory } from 'expo-file-system'
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
 import { requireNativeModule } from 'expo-modules-core'
 import * as Picker from 'expo-image-picker'
@@ -6,6 +6,24 @@ import { router } from 'expo-router'
 import { identify } from './recognition'
 export type Shot = { uri: string; width: number; height: number }
 const temp = new Set<string>()
+const shots = new Map<string, Shot>()
+// Recover cache files left behind by an interrupted review. Only visit app-owned image directories.
+export function pruneImages() {
+  for (const name of ['ImageManipulator', 'ImagePicker', 'Camera']) {
+    try {
+      const dir = new Directory(Paths.cache, name)
+      if (dir.exists)
+        for (const f of dir.list())
+          if (f instanceof File && /\.(jpe?g|png|heic|webp)$/i.test(f.name)) discard(f.uri)
+    } catch {
+      /* The platform may already have purged the cache. */
+    }
+  }
+}
+export function sessionShot(uri?: string) {
+  return uri ? shots.get(uri) : undefined
+}
+
 export function discard(uri: string) {
   if (!uri.startsWith(Paths.cache.uri)) return
   try {
@@ -17,6 +35,7 @@ export function discard(uri: string) {
   }
 }
 export function cleanup() {
+  shots.clear()
   temp.forEach(discard)
 }
 export async function choosePhoto() {
@@ -31,11 +50,12 @@ export async function prepare(shot: Shot) {
   const image = await ctx.renderAsync()
   const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.96 })
   temp.add(saved.uri)
+  shots.set(saved.uri, saved)
   discard(shot.uri)
   return saved
 }
 export function review(shot: Shot, label: boolean) {
-  router.push({ pathname: label ? '/label' : '/review', params: { shot: JSON.stringify(shot) } })
+  router.push({ pathname: label ? '/label' : '/review', params: { shot: shot.uri } })
 }
 export function readText(uri: string): Promise<string> {
   return requireNativeModule('PipVision').read(uri)

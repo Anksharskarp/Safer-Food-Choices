@@ -16,7 +16,7 @@ export function Launch({ target }: { target: number }) {
   const [t] = useState(() => new Animated.Value(0))
   const [shown, set] = useState(!started)
   useEffect(() => {
-    if (started) return
+    if (!shown) return
     started = true
     let live = true
     void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
@@ -32,7 +32,7 @@ export function Launch({ target }: { target: number }) {
     return () => {
       live = false
     }
-  }, [t])
+  }, [t, shown])
   if (!shown) return null
   const v = (...outputRange: number[]) =>
     t.interpolate({ inputRange: [0, 0.32, 0.76, 0.88, 1], outputRange })

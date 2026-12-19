@@ -1,3 +1,4 @@
+import { scaleStep } from '../src/recipes'
 import { useState } from 'react'
 import { View } from 'react-native'
 import { useLocalSearchParams } from 'expo-router'
@@ -126,10 +127,16 @@ export default function Recipe() {
         })}
       </View>
       <Section>Method</Section>
-      <T tone="muted">
-        Use cooked grains, pasta, beans, meat, fish and eggs. Weights are for the prepared
-        ingredients.
-      </T>
+      {items.some((i) => /cooked|boiled|roasted|drained solids/i.test(byId[i.id].description)) && (
+        <T tone="muted">
+          Start with cooked or prepared{' '}
+          {items
+            .filter((i) => /cooked|boiled|roasted|drained solids/i.test(byId[i.id].description))
+            .map((i) => byId[i.id].name.toLowerCase())
+            .join(', ')}
+          . Weigh after cooking.
+        </T>
+      )}
       {swaps.map((k) => (
         <T key={k} tone="leaf">
           Use {byId[r.items.find((i) => i.id === k)!.alternative!].name.toLowerCase()} in place of{' '}
@@ -141,7 +148,7 @@ export default function Recipe() {
           <T kind="label" tone="leaf">
             {i + 1}.
           </T>
-          <T style={u.fill}>{step}</T>
+          <T style={u.fill}>{scaleStep(step, count)}</T>
         </View>
       ))}
       <LinkText title="Nutrients per serving" onPress={() => setNutrition(!nutrition)} />

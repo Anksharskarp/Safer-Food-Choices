@@ -20,13 +20,17 @@ export function rank(state: State, day: string, anchor?: string) {
       const repeated = ids.filter((id) => used.has(id)).length
       const fiber = prefs.more.includes('Fiber') ? (asMeal(r.id, r.items).values.fiber ?? 0) : 0
       const lead = anchor === ids[0] ? 4 : 0
+      // A taste of a dish is a weaker reason to skip it than a whole serving.
+      const portions = ate
+        .filter((e) => e.item.id === r.id)
+        .reduce((sum, e) => sum + (e.amount ?? 1), 0)
       const score =
         lead +
         have.length * 3 -
         missing +
         Math.min(fiber, 15) * 0.6 -
         repeated * (prefs.more.includes('Variety') ? 5 : 2) -
-        (ate.some((e) => e.item.id === r.id) ? 20 : 0)
+        Math.min(2, portions) * 1.8
       const reason = have.length
         ? 'Uses ' +
           have

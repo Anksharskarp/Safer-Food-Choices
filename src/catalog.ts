@@ -1,4 +1,3 @@
-import records from '../data/foods.v1.json'
 import { recipes, type Ingredient } from './recipes'
 
 export const nutrients = ['kcal', 'protein', 'fiber', 'sodium'] as const
@@ -19,10 +18,34 @@ export type Item = {
   ingredients: string[]
   label?: Label
 }
-export type Food = (typeof records)[number]
-export const foods: Food[] = records
-export const byId: Record<string, Food> = Object.fromEntries(foods.map((f) => [f.id, f]))
-export const byRecipe = Object.fromEntries(recipes.map((r) => [r.id, r]))
+export type Food = {
+  id: string
+  name: string
+  fdc: number
+  description: string
+  date: string
+  aliases: string
+  values: Values
+}
+export type RecordRow = Omit<Food, 'values'> & Record<keyof Values, number | null>
+export const foods: Food[] = []
+export const byId: Record<string, Food> = Object.create(null)
+export function loadCatalog(rows: RecordRow[]) {
+  if (foods.length) return
+  if (!rows.length) throw Error('Empty field guide')
+  for (const row of rows) {
+    const { id, name, fdc, description, date, aliases } = row
+    const values: Values = {}
+    for (const key of nutrients) if (row[key] != null) values[key] = row[key]
+    const record = { id, name, fdc, description, date, aliases, values }
+    foods.push(record)
+    byId[id] = record
+  }
+}
+export const byRecipe = Object.assign(
+  Object.create(null) as Record<string, (typeof recipes)[number]>,
+  Object.fromEntries(recipes.map((r) => [r.id, r])),
+)
 export const mealFoods = ['pizza', 'soup', 'oatmeal', 'hummus']
 export function asFood(id: string): Item {
   const { name, values } = byId[id]
@@ -65,9 +88,5 @@ export function search(q: string) {
         Number(clean(b.name) === clean(q)) - Number(clean(a.name) === clean(q)) ||
         a.name.localeCompare(b.name),
     )
-}
-export function preparation(f: Food) {
-  const note = f.description.split(' (Includes')[0]
-  return note.replace(/,? without (added )?salt/i, '').replace(/,? year round average/, '')
 }
 export const showNum = (n: number) => Number(n.toFixed(2)).toString()

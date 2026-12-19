@@ -24,3 +24,7 @@ Generated 106 foods from the pinned USDA archive. Mapped CLIP to 91 food and 24 
 ## App flows
 
 Built Scan, photo and label review, linked results and recipes, portions, Today, Index and settings. Android arm64 Debug compiled. iOS Simulator Release installed and launched. Inspected a cold launch recording at eight frames per second. TypeScript and ESLint pass. Next verify interactive flows, adjust layout and retest release builds.
+
+## Release checks and refinements
+
+XCTest exercised the tomato photo through confirmation, pantry, toast, beans, a bread-free lunch, planning and logging in iOS Release. Apple Vision read the printed test label with separate soy and milk statements. Android Release opened offline at 360 × 640 dp and 145% font scale. Denial left import available. Import exposed an R8 rename of TensorInfo. Added a consumer keep rule and started retesting. Separated the generated SQLite catalog from the diary, aligned secondary actions, protected temporary images and added portion-sensitive ranking and scaling tests.

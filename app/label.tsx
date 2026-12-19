@@ -5,7 +5,7 @@ import { Camera, Images } from 'lucide-react-native'
 import * as Picker from 'expo-image-picker'
 import { CropPhoto } from '../src/Review'
 import { Page, T, Field, LinkText, Button, Section, labels, styles as u } from '../src/ui'
-import { type Shot, readText, prepare, choosePhoto } from '../src/photos'
+import { sessionShot, type Shot, readText, prepare, choosePhoto } from '../src/photos'
 import { nutrients, type Label, type Values } from '../src/catalog'
 import { uid, remember, useDiary } from '../src/store'
 import { parseLabel, labelConflict } from '../src/labels'
@@ -13,9 +13,7 @@ import { parseLabel, labelConflict } from '../src/labels'
 type Panel = 'Ingredients' | 'Nutrition Facts'
 export default function LabelReview() {
   const params = useLocalSearchParams<{ shot?: string }>()
-  const [shot, setShot] = useState<Shot | undefined>(() =>
-    params.shot ? JSON.parse(params.shot) : undefined,
-  )
+  const [shot, setShot] = useState<Shot | undefined>(() => sessionShot(params.shot))
   const [photos, setPhotos] = useState<Partial<Record<Panel, Shot>>>({})
   const [panel, setPanel] = useState<Panel>('Ingredients')
   const [busy, setBusy] = useState(!!shot)
