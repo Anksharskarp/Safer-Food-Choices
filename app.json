@@ -10,6 +10,7 @@
     "backgroundColor": "#F8F6EF",
     "ios": {
       "bundleIdentifier": "app.pip.fieldguide",
+      "buildNumber": "2",
       "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
     },
     "android": {
