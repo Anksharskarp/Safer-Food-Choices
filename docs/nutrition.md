@@ -1,0 +1,8 @@
+# Nutrition and label review
+
+Checked December 18, 2026 against the FDA [Nutrition Facts guide](https://www.fda.gov/food/nutrition-facts-label/how-understand-and-use-nutrition-facts-label) and [allergen labeling guidance](https://www.fda.gov/consumers/consumer-updates/have-food-allergies-read-label).
+
+- The general sodium Daily Value is 2,300 mg for adults and children age four and older. The FDA considers 20% DV or more per serving high. For reviewed servings with at least 460 mg sodium, Pip displays the rounded percentage. For example, 640 mg divided by 2,300 mg gives 28% after rounding. A serving size describes the package basis.
+- OCR drafts only calories, grams of protein and dietary fiber, and milligrams of sodium. Unrecognized amounts stay blank. Check serving size, measurement units, values and ingredients against the package. The text reader can miss a line or confuse characters. Pip cannot certify completeness.
+- Contains declarations and voluntary May contain statements have separate fields. The latter indicate possible cross-contact. A missing statement cannot rule out a hazard. The avoid list matches printed words, aliases and a limited set of related ingredients and preparation possibilities. This cannot cover every derivative, brand or kitchen. Check the package or ask the preparer.
+- USDA amounts are per 100 g. Multiply by grams eaten and divide by 100. Recipe estimates add those contributions for one serving. A label or recipe uses the confirmed serving count directly. Unknown contributions leave a partial total or an unknown field. Plans, pantry checks and finds contribute nothing.
