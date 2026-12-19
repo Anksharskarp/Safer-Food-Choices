@@ -40,3 +40,5 @@ Audit found dead ends for foods outside the starter list, substitution-only ingr
 The v2 catalog contains 7,793 USDA records, including 172 linked ingredients and 58 prepared foods. Tests walk all 69 recipes and validate household weights and search. The 210 food prompts were tried on food, mixed and non-food photos. Banana and plantain still need human review.
 
 Search and photo correction now reach all USDA records, with a name-only fallback. The diary restores substitutions, accepts household measures and lets users change the day and meal. Both iPhone test runs logged 95 g from one cup of dry penne. The Android release reached the logged lunch offline. All 11 automated groups passed. Refresh store captures after the layout adjustments.
+
+The cleanup command previews disposable directories and preserves release artifacts, source and dependencies. A temporary Git fixture verifies preview, repeat cleanup and refusal on tracked or linked paths.

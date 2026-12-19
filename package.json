@@ -11,7 +11,9 @@
     "check": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
     "format": "prettier --write app src tests",
-    "postinstall": "bash scripts/ios-runtime.sh"
+    "postinstall": "bash scripts/ios-runtime.sh",
+    "clean": "node scripts/clean.mjs",
+    "verify": "npm run check && npm run lint && prettier --check app src tests scripts/*.mjs && npm test"
   },
   "dependencies": {
     "@expo-google-fonts/dm-sans": "0.4.2",

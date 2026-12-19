@@ -8,3 +8,14 @@ dist/
 __pycache__/
 onnxruntime.xcframework/
 modules/*/android/build/
+modules/*/android/.gradle/
+modules/*/android/.cxx/
+.env
+.env.local
+.env.*.local
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+*.xcresult/
+*.xcarchive/
