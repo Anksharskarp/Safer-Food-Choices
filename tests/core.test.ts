@@ -8,6 +8,7 @@ import {
   search,
   byId,
   asFood,
+  namedItem,
   foodFor,
   references,
   portionAmount,
@@ -16,8 +17,17 @@ import {
 } from '../src/catalog'
 import { recipes, scaleStep } from '../src/recipes'
 import { rank } from '../src/rank'
-import { parseLabel, labelConflict, labelIdea, foodRisk } from '../src/labels'
-import { dayKey, shiftDay, initial, journal, totals, type Entry, type DB } from '../src/journal'
+import { itemRisk, parseLabel, labelConflict, labelIdea, foodRisk } from '../src/labels'
+import {
+  recordFind,
+  dayKey,
+  shiftDay,
+  initial,
+  journal,
+  totals,
+  type Entry,
+  type DB,
+} from '../src/journal'
 import { identify } from '../src/recognition'
 import vectors from '../data/prototypes.json'
 
@@ -178,4 +188,74 @@ test('extended USDA search, local weights, plural and accent lookup', () => {
   for (const food of foods) for (const p of food.portions) assert(p.name && p.grams > 0)
   assert.equal(portionAmount('1,5', 123), 184.5)
   for (const s of ['', '-1', '0', '1e3', '1/2', 'abc']) assert.equal(portionAmount(s), null)
+})
+
+test('all shipped rows have provenance, valid measures and nullable nutrient data', () => {
+  assert.equal(guide.prepare('PRAGMA integrity_check').get()?.integrity_check, 'ok')
+  assert.equal(guide.prepare('PRAGMA user_version').get()?.user_version, 2)
+  let weights = 0
+  for (const f of guide.prepare('SELECT * FROM food').iterate() as Iterable<RecordRow>) {
+    assert(f.name && f.description && f.date && f.fdc)
+    for (const p of JSON.parse(f.portions)) {
+      assert(p.name && p.grams > 0 && Number.isFinite(p.grams))
+      weights++
+    }
+    for (const key of ['protein', 'sodium', 'kcal', 'fiber'] as const) {
+      const v = f[key]
+      assert(v == null || (Number.isFinite(v) && v >= 0))
+    }
+  }
+  assert(weights > 10000)
+  for (const f of foods.filter((f) => f.kind === 'ingredient'))
+    assert(rank(initial(), day, f.id).length, f.id)
+})
+
+test('a named meal stays partial through a date and meal change', () => {
+  const { j, db } = open()
+  const entry = { ...lunch, planned: false, item: namedItem('custom-test', '  A family stew ') }
+  j.put(entry, 'add')
+  const tomorrow = shiftDay(day, 1)
+  j.put({ ...entry, meal: 'Dinner', day: tomorrow, amount: 2 }, 'edit')
+  const { entries } = journal(db).read()
+  assert.deepEqual(entries, [{ ...entry, meal: 'Dinner', day: tomorrow, amount: 2 }])
+  assert.equal(entries[0].item.name, 'A family stew')
+  assert.equal(totals(entries).partial.size, 4)
+  assert.deepEqual(totals(entries).values, {})
+})
+
+test('small ingredients and precautionary statements stay in separate fields', () => {
+  const label = parseLabel(
+    'Ingredients: Rice, contains less than 2% of salt. Contains: soy. May contain: wheat. Nutrition Facts',
+  )
+  assert.match(label.ingredients, /salt/)
+  assert.equal(label.contains, 'soy.')
+  assert.equal(label.may, 'wheat.')
+  assert.equal(labelConflict(label, ['salt'])?.source, 'Ingredients')
+  assert.equal(labelConflict(label, ['wheat'])?.possible, true)
+  assert(foodRisk('tempeh', ['soy']))
+  assert(foodRisk('kimchi', ['fish'])?.possible)
+})
+
+test('label corrections update linked plans, portions and avoid warnings after reopening', () => {
+  const { db, j } = open()
+  const item = namedItem('label-1', 'Sesame crackers')
+  const draft = { ...item, label: parseLabel('Ingredients: wheat.') }
+  j.put({ ...lunch, planned: false, item: draft }, 'add')
+  j.put({ ...lunch, id: '2', item: draft }, 'add')
+  j.update((s) => recordFind(s, { item: draft, source: 'label', suggested: [] }))
+  const label = parseLabel(
+    'Ingredients: wheat. May contain: sesame. Nutrition Facts\nSodium 350 mg',
+  )
+  j.update((s) =>
+    recordFind(s, {
+      item: { ...item, label, values: label.values },
+      source: 'label',
+      suggested: [],
+    }),
+  )
+  const state = journal(db).read()
+  assert.equal(state.finds.length, 1)
+  assert.equal(totals(state.entries).values.sodium, 350)
+  assert.equal(itemRisk(state.entries[0].item, ['sesame'])?.possible, true)
+  assert.equal(itemRisk(item, ['sesame'])?.possible, false)
 })

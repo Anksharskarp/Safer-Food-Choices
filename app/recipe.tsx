@@ -19,10 +19,21 @@ import { useDiary, flag, detail, portion, toggle } from '../src/store'
 import { foodRisk } from '../src/labels'
 import { color as c, space as s } from '../src/tokens'
 export default function Recipe() {
-  const { id } = useLocalSearchParams<{ id: string }>()
+  const {
+    id,
+    day,
+    items: stored,
+  } = useLocalSearchParams<{ id: string; day?: string; items?: string }>()
   const r = byRecipe[id]
   const [count, setCount] = useState(1)
-  const [swaps, setSwaps] = useState<string[]>([])
+  const [swaps, setSwaps] = useState<string[]>(() => {
+    const ids = stored?.split(',')
+    return (
+      r?.items
+        .filter((i, index) => i.alternative && ids?.[index] === i.alternative)
+        .map((i) => i.id) ?? []
+    )
+  })
   const [nutrition, setNutrition] = useState(false)
   const { pantry, prefs, saved } = useDiary()
   if (!r)
@@ -40,7 +51,7 @@ export default function Recipe() {
   return (
     <Page
       title="Recipe"
-      footer={<Button title="Plan a serving" onPress={() => portion(meal, true, 1)} />}
+      footer={<Button title="Plan a serving" onPress={() => portion(meal, true, 1, day)} />}
     >
       <T kind="title">{r.name}</T>
       <View style={u.between}>
@@ -68,11 +79,13 @@ export default function Recipe() {
         </T>
         <IconButton
           label="Fewer servings"
+          disabled={count === 1}
           icon={Minus}
           onPress={() => setCount(Math.max(1, count - 1))}
         />
         <IconButton
           label="More servings"
+          disabled={count === 24}
           icon={Plus}
           onPress={() => setCount(Math.min(24, count + 1))}
         />
@@ -158,7 +171,7 @@ export default function Recipe() {
           <T>Estimated from USDA ingredient weights. Tap an ingredient for its source.</T>
         </>
       )}
-      <LinkText title="Log a serving" onPress={() => portion(meal, false, 1)} />
+      <LinkText title="Log a serving" onPress={() => portion(meal, false, 1, day)} />
     </Page>
   )
 }

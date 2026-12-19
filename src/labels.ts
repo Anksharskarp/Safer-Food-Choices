@@ -1,4 +1,4 @@
-import { type Label, type Values, foodFor, clean } from './catalog'
+import { type Label, type Item, type Values, foodFor, clean } from './catalog'
 
 const patterns: Record<keyof Values, RegExp> = {
   kcal: /\bcalories\s*:?\s*(\d+(?:\.\d+)?)(?![\d.])(?=\s|$)/i,
@@ -152,6 +152,14 @@ export function foodRisk(id: string, avoid: string[]) {
   if (match) return { ...match, possible: false }
   const maybe = conflict(possible[id] ?? '', avoid)
   if (maybe) return { ...maybe, possible: true }
+}
+export function itemRisk(item: Item, avoid: string[]) {
+  if (item.label) return labelConflict(item.label, avoid)
+  if (!item.ingredients.length) {
+    const hit = conflict(item.name, avoid)
+    return hit && { ...hit, source: 'the name you entered', possible: false }
+  }
+  return item.ingredients.map((id) => foodRisk(id, avoid)).find(Boolean)
 }
 export function labelIdea(label: Label, avoid: string[]) {
   const hit = labelConflict(label, avoid)

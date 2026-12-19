@@ -11,9 +11,10 @@ import {
   Crop,
 } from 'lucide-react-native'
 import { sessionShot, type Shot, crop, recognize } from './photos'
-import { Page, T, Button, Tap, Field, LinkText, IconButton, Row, styles as u } from './ui'
+import { Page, T, Button, Tap, Field, LinkText, IconButton, styles as u } from './ui'
 import { color as c, size } from './tokens'
-import { asFood, byId, search } from './catalog'
+import { FoodResults } from './FoodResults'
+import { asFood, byId, type Item } from './catalog'
 import { home, remember } from './store'
 
 export function CropPhoto({ shot, onSave }: { shot: Shot; onSave: (shot: Shot) => void }) {
@@ -121,8 +122,9 @@ export function Review() {
       live = false
     }
   }, [shot])
-  function confirm(id: string) {
-    remember({ item: asFood(id), suggested: matches, source: shot ? 'photo' : 'typed' })
+  function confirm(item: Item) {
+    const { id } = item
+    remember({ item, suggested: matches, source: shot ? 'photo' : 'typed' })
     router.replace({ pathname: '/food', params: { id, confirmed: 'yes', photo: uri ?? '' } })
   }
   return (
@@ -130,7 +132,7 @@ export function Review() {
       title={shot ? 'Review photo' : 'Identify food'}
       footer={
         chosen && !query.trim() ? (
-          <Button title={'Confirm ' + byId[chosen].name} onPress={() => confirm(chosen)} />
+          <Button title={'Confirm ' + byId[chosen].name} onPress={() => confirm(asFood(chosen))} />
         ) : null
       }
     >
@@ -183,18 +185,12 @@ export function Review() {
       <Field
         value={query}
         autoFocus={!uri}
+        maxLength={150}
         accessibilityLabel="Type a food name"
         placeholder="Type a food name"
         onChangeText={setQuery}
       />
-      {(!shot || query.trim()) && (
-        <View>
-          {search(query).map((f) => (
-            <Row key={f.id} title={f.name} onPress={() => confirm(f.id)} />
-          ))}
-          {!search(query).length && <T>No match. Try a shorter name.</T>}
-        </View>
-      )}
+      {(!shot || !!query.trim()) && <FoodResults key={query} query={query} select={confirm} />}
       {uri && <LinkText title="Try another photo" onPress={() => home()} />}
     </Page>
   )

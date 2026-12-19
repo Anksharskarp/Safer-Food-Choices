@@ -12,12 +12,14 @@ import {
 } from 'lucide-react-native'
 import { T, Row, Tap, LinkText, Field, Section, IconButton, styles as u } from './ui'
 import { color as c, space as s } from './tokens'
-import { byId, search, asFood, asMeal, matches, showNum, type Item } from './catalog'
+import { byId, byRecipe, foodFor, asMeal, matches, showNum, type Item } from './catalog'
 import { recipes } from './recipes'
 import { dayKey, shiftDay, type Entry } from './journal'
 import { rank } from './rank'
 
-import { useDiary, update, undo, detail, recipe, edit, portion } from './store'
+import { FoodResults } from './FoodResults'
+import { foodRisk } from './labels'
+import { useDiary, remember, update, undo, detail, recipe, edit, portion } from './store'
 
 function Title({ title }: { title: string }) {
   return (
@@ -33,27 +35,33 @@ export function Guide({ choose }: { choose?: (item: Item) => void }) {
   const state = useDiary()
   const [query, setQuery] = useState('')
   const [mode, setMode] = useState('Foods')
-  const foods = search(query).filter((f) =>
-    mode === 'On hand'
-      ? state.pantry.includes(f.id)
-      : mode === 'Saved'
-        ? state.saved.includes(f.id)
-        : mode === 'Foods',
-  )
+  const [ready, setReady] = useState(false)
+  const ids = mode === 'On hand' ? state.pantry : mode === 'Saved' ? state.saved : undefined
   const list = recipes.filter(
     (r) =>
-      matches(query, r.name, ...r.items.flatMap((i) => [byId[i.id].name, byId[i.id].aliases])) &&
-      (mode === 'Recipes' || (mode === 'Saved' && state.saved.includes(r.id))),
+      (mode === 'Recipes' ||
+        (mode === 'Foods' && !!query.trim()) ||
+        (mode === 'Saved' && state.saved.includes(r.id))) &&
+      (mode !== 'Recipes' ||
+        !ready ||
+        r.items.every((i) => state.pantry.includes(i.id) && !foodRisk(i.id, state.prefs.avoid))) &&
+      matches(query, r.name, ...r.items.flatMap((i) => [byId[i.id].name, byId[i.id].aliases])),
   )
   const finds = state.finds.filter(
-    (f) =>
-      matches(query, f.item.name) &&
-      (mode === 'Finds' ||
-        (f.item.label &&
-          (mode === 'Saved'
-            ? state.saved.includes(f.item.id)
-            : mode === 'On hand' && state.pantry.includes(f.item.id)))),
+    ({ item }) =>
+      matches(query, item.name) &&
+      (mode === 'Finds' || (!foodFor(item.id) && (ids?.includes(item.id) || mode === 'Foods'))),
   )
+  const hasFood = ids?.some((id) => {
+    const f = foodFor(id)
+    return f && matches(query, f.name, f.aliases)
+  })
+  function select(item: Item) {
+    if (item.id.startsWith('custom-') && !state.finds.some((f) => f.item.id === item.id))
+      remember({ item, source: 'typed', suggested: [] })
+    if (choose) choose(item)
+    else detail(item.id)
+  }
   const body = (
     <>
       {!choose && <Title title="Index" />}
@@ -63,12 +71,13 @@ export function Guide({ choose }: { choose?: (item: Item) => void }) {
         value={query}
         onChangeText={setQuery}
         clearButtonMode="while-editing"
+        maxLength={150}
       />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ gap: s.lg }}
+        contentContainerStyle={{ gap: s.md, flexGrow: 1, justifyContent: 'space-between' }}
       >
         {['Foods', 'Recipes', 'On hand', 'Saved', 'Finds'].map((m) => (
           <Tap
@@ -88,10 +97,27 @@ export function Guide({ choose }: { choose?: (item: Item) => void }) {
           <Row
             key={item.id}
             title={item.name}
-            detail={item.label ? 'Package label' : 'Confirmed find'}
+            detail={
+              item.label
+                ? 'Package label'
+                : item.id.startsWith('custom-')
+                  ? 'Name only'
+                  : 'Confirmed find'
+            }
             onPress={() => (choose ? choose(item) : detail(item.id))}
           />
         ))}
+        {(mode === 'Foods' || ids) && (
+          <FoodResults key={mode + query} query={query} ids={ids} select={select} />
+        )}
+        {mode === 'Recipes' && (
+          <LinkText
+            title="Can make with what I have"
+            active={ready}
+            onPress={() => setReady(!ready)}
+          />
+        )}
+        {mode === 'Foods' && !!list.length && <Section>Recipes</Section>}
         {list.map((r) => (
           <Row
             key={r.id}
@@ -100,24 +126,18 @@ export function Guide({ choose }: { choose?: (item: Item) => void }) {
             onPress={() => (choose ? choose(asMeal(r.id, r.items)) : recipe(r.id))}
           />
         ))}
-        {foods.map((f) => (
-          <Row
-            key={f.id}
-            title={f.name}
-            detail={state.pantry.includes(f.id) ? 'On hand' : undefined}
-            onPress={() => (choose ? choose(asFood(f.id)) : detail(f.id))}
-          />
-        ))}
-        {!foods.length && !list.length && !finds.length && (
+        {mode !== 'Foods' && !hasFood && !list.length && !finds.length && (
           <View style={u.body}>
             <T tone="muted">
-              {query
-                ? 'No matches here. Try another name or section.'
-                : mode === 'On hand'
-                  ? 'Mark a food “On hand” to see it here.'
-                  : mode === 'Saved'
-                    ? 'Save a food or recipe to return to it here.'
-                    : 'Your confirmed finds will appear here.'}
+              {mode === 'Recipes' && ready
+                ? 'No matches. Mark ingredients on hand or turn off the filter.'
+                : query
+                  ? 'No matches here. Try another name or section.'
+                  : mode === 'On hand'
+                    ? 'Mark a food “On hand” to see it here.'
+                    : mode === 'Saved'
+                      ? 'Save a food or recipe to return to it here.'
+                      : 'Your confirmed finds will appear here.'}
             </T>
           </View>
         )}
@@ -127,7 +147,11 @@ export function Guide({ choose }: { choose?: (item: Item) => void }) {
   return choose ? (
     body
   ) : (
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={u.body}>
+    <ScrollView
+      keyboardDismissMode="on-drag"
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={u.body}
+    >
       {body}
     </ScrollView>
   )
@@ -160,6 +184,14 @@ function Line({ entry: e }: { entry: Entry }) {
       )}
       {open && (
         <View style={u.wrap}>
+          {byRecipe[e.item.id] ? (
+            <LinkText
+              title="View recipe"
+              onPress={() => recipe(e.item.id, e.day, e.item.ingredients)}
+            />
+          ) : (
+            <LinkText title="View food" onPress={() => detail(e.item.id)} />
+          )}
           <LinkText title="Edit portion" onPress={() => edit({ entry: e, action: 'edit' })} />
           {e.planned ? (
             <>
@@ -178,7 +210,10 @@ function Line({ entry: e }: { entry: Entry }) {
             </>
           ) : (
             <>
-              <LinkText title="Repeat" onPress={() => portion(e.item, false, e.amount)} />
+              <LinkText
+                title="Repeat"
+                onPress={() => portion(e.item, false, e.amount, dayKey(), e.meal)}
+              />
               <LinkText title="Undo log" onPress={() => undo(e.id)} />
             </>
           )}
@@ -268,8 +303,13 @@ export function Today({ requested, nonce }: { requested?: string; nonce?: string
       {plans.length ? (
         plans.map((e) => <Line key={e.id} entry={e} />)
       ) : (
-        <T tone="muted">Plan a serving from any recipe.</T>
+        <T tone="muted">No meals planned yet.</T>
       )}
+      <LinkText
+        icon={Plus}
+        title="Plan a meal"
+        onPress={() => router.push({ pathname: '/choose', params: { day, plan: 'yes' } })}
+      />
       <View style={[u.rule, { marginVertical: s.sm }]} />
       <View style={u.between}>
         <T tone="leaf" kind="caption">
@@ -279,7 +319,7 @@ export function Today({ requested, nonce }: { requested?: string; nonce?: string
       </View>
       {idea ? (
         <>
-          <Tap onPress={() => recipe(idea.recipe.id)}>
+          <Tap onPress={() => recipe(idea.recipe.id, day)}>
             <View style={u.between}>
               <T style={u.fill} kind="section">
                 {idea.recipe.name}

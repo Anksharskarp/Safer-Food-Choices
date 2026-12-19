@@ -1,7 +1,15 @@
 import { useSyncExternalStore } from 'react'
 import { openDatabaseSync } from 'expo-sqlite'
 import { router } from 'expo-router'
-import { dayKey, journal, type State, type Entry, type Observation } from './journal'
+import {
+  recordFind,
+  type Meal,
+  dayKey,
+  journal,
+  type State,
+  type Entry,
+  type Observation,
+} from './journal'
 import type { Item } from './catalog'
 
 const db = journal(openDatabaseSync('pip.sqlite'))
@@ -35,9 +43,7 @@ export function flag(key: 'saved' | 'pantry', id: string) {
   })
 }
 export function remember(o: Observation) {
-  update((s) => {
-    s.finds = [o, ...s.finds.filter((f) => f.item.id !== o.item.id)]
-  })
+  update((s) => recordFind(s, o))
 }
 export function uid() {
   return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)
@@ -45,12 +51,18 @@ export function uid() {
 export function detail(id: string) {
   router.push({ pathname: '/food', params: { id } })
 }
-export function recipe(id: string) {
-  router.push({ pathname: '/recipe', params: { id } })
+export function recipe(id: string, day = dayKey(), ingredients?: string[]) {
+  router.push({ pathname: '/recipe', params: { id, day, items: ingredients?.join(',') ?? '' } })
 }
 export type Draft = { action: 'add' | 'edit' | 'replace' | 'eat'; entry: Entry }
-export function portion(item: Item, plan = false, amount: number | null = null, day = dayKey()) {
-  const entry: Entry = { id: uid(), item, day, planned: plan, meal: 'Lunch', amount }
+export function portion(
+  item: Item,
+  plan = false,
+  amount: number | null = null,
+  day = dayKey(),
+  meal: Meal = 'Lunch',
+) {
+  const entry: Entry = { id: uid(), item, day, planned: plan, meal, amount }
   edit({ entry, action: 'add' })
 }
 const drafts = new Map<string, Draft>()

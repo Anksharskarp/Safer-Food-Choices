@@ -13,6 +13,7 @@ export const color = {
 export const space = { xs: 4, sm: 8, md: 14, lg: 22, xl: 32, xxl: 48 } as const
 export const size = {
   touch: 48,
+  thumbnail: 58,
   icon: 24,
   shutter: 84,
   focus: 56,

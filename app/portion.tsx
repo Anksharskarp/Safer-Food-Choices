@@ -4,7 +4,8 @@ import { useLocalSearchParams } from 'expo-router'
 import { getDraft, type Draft, put, home, useDiary } from '../src/store'
 import { shiftDay, type Meal } from '../src/journal'
 import { Page, T, Button, Field, LinkText, styles as u, IconButton, Amounts } from '../src/ui'
-import { foodRisk, labelConflict } from '../src/labels'
+import { itemRisk } from '../src/labels'
+import { foodFor, portionAmount, showNum, type Measure } from '../src/catalog'
 import { totals } from '../src/journal'
 import { ChevronLeft, ChevronRight } from 'lucide-react-native'
 export default function Portion() {
@@ -20,9 +21,7 @@ export default function Portion() {
 }
 function PortionForm({ entry, action }: Draft) {
   const { avoid } = useDiary().prefs
-  const risk = entry.item.label
-    ? labelConflict(entry.item.label, avoid)
-    : entry.item.ingredients.map((id) => foodRisk(id, avoid)).find(Boolean)
+  const risk = itemRisk(entry.item, avoid)
   const [meal, setMeal] = useState(entry.meal)
   const [day, setDay] = useState(entry.day)
   const [amount, setAmount] = useState(entry.amount?.toString() ?? '')
@@ -36,7 +35,16 @@ function PortionForm({ entry, action }: Draft) {
         : plan
           ? 'Add to ' + meal.toLowerCase()
           : 'Log meal'
-  const valid = /^\d*\.?\d+$/.test(amount) && Number(amount) > 0 && Number(amount) < 100000
+  const record = foodFor(entry.item.id)
+  const [measure, setMeasure] = useState<Measure>()
+  const [selecting, select] = useState(false)
+  const grams = entry.item.unit === 'g'
+  const value = portionAmount(amount, measure?.grams)
+  function chooseUnit(unit?: Measure) {
+    setMeasure(unit)
+    setAmount(unit ? '1' : '')
+    select(false)
+  }
   function save(n: number | null) {
     if (sent.current) return
     sent.current = true
@@ -46,7 +54,7 @@ function PortionForm({ entry, action }: Draft) {
   return (
     <Page
       title={plan ? 'Plan a meal' : 'Meal diary'}
-      footer={<Button title={title} disabled={!valid} onPress={() => save(Number(amount))} />}
+      footer={<Button title={title} disabled={value == null} onPress={() => save(value)} />}
     >
       <T kind="title">{entry.item.name}</T>
       {risk && (
@@ -59,7 +67,8 @@ function PortionForm({ entry, action }: Draft) {
       {entry.item.label && !entry.item.label.complete && (
         <T tone="alert">The ingredient list is incomplete.</T>
       )}
-      {action === 'add' && (
+      {record && record.name !== record.description && <T tone="muted">{record.description}</T>}
+      {action === 'add' || action === 'edit' ? (
         <>
           <View style={u.between}>
             <IconButton
@@ -80,18 +89,53 @@ function PortionForm({ entry, action }: Draft) {
             ))}
           </View>
         </>
+      ) : (
+        <T>
+          {entry.day} · {entry.meal}
+        </T>
       )}
-      <T kind="label">{entry.item.unit === 'g' ? 'Portion in grams' : 'Number of servings'}</T>
+      {!!record?.portions.length && (
+        <LinkText
+          title={
+            selecting ? 'Close measures' : measure ? 'Change measure' : 'Choose a household measure'
+          }
+          onPress={() => select(!selecting)}
+        />
+      )}
+      {selecting && (
+        <View>
+          <LinkText title="Grams" active={!measure} onPress={() => chooseUnit()} />
+          {record?.portions.map((p, i) => (
+            <LinkText
+              key={i}
+              title={p.name + ' · ' + p.grams + ' g'}
+              active={measure === p}
+              onPress={() => chooseUnit(p)}
+            />
+          ))}
+        </View>
+      )}
+      <T kind="label">
+        {measure
+          ? 'Number of portions · ' + measure.name
+          : grams
+            ? 'Portion in grams'
+            : 'Number of servings'}
+      </T>
       {entry.item.label && <T>One serving · {entry.item.label.serving}</T>}
       <Field
         accessibilityLabel="Portion"
         keyboardType="decimal-pad"
         value={amount}
         onChangeText={(v) => setAmount(v.replace(',', '.'))}
-        placeholder={entry.item.unit === 'g' ? 'Grams' : 'Servings'}
+        placeholder={measure ? 'Portions' : grams ? 'Grams' : 'Servings'}
       />
-      {valid && !plan && (
-        <Amounts values={totals([{ ...entry, planned: false, amount: Number(amount) }]).values} />
+      {!!amount && value === null && (
+        <T tone="alert">Enter a positive decimal below 100,000 {grams ? 'grams' : 'servings'}.</T>
+      )}
+      {value !== null && measure && <T>{showNum(value)} g in total</T>}
+      {value !== null && (
+        <Amounts values={totals([{ ...entry, planned: false, amount: value }]).values} />
       )}
       <LinkText
         title={

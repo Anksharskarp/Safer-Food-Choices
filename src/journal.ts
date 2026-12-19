@@ -51,6 +51,15 @@ export function totals(entries: Entry[]) {
   }
   return { values, partial }
 }
+export function recordFind(state: State, observation: Observation) {
+  const { item } = observation
+  if (item.label) {
+    for (const entry of state.entries) {
+      if (entry.item.id === item.id) entry.item = item
+    }
+  }
+  state.finds = [observation, ...state.finds.filter((f) => f.item.id !== item.id)]
+}
 export interface DB {
   execSync(s: string): void
   runSync(s: string, ...params: (string | number)[]): unknown
@@ -106,7 +115,7 @@ export function journal(db: DB) {
         s.entries[i] =
           action === 'replace'
             ? { ...old, item: entry.item, amount: entry.amount }
-            : { ...old, amount: entry.amount }
+            : { ...old, amount: entry.amount, day: entry.day, meal: entry.meal }
     })
   }
   function undo(id: string) {

@@ -12,17 +12,21 @@ import { parseLabel, labelConflict } from '../src/labels'
 
 type Panel = 'Ingredients' | 'Nutrition Facts'
 export default function LabelReview() {
-  const params = useLocalSearchParams<{ shot?: string }>()
+  const params = useLocalSearchParams<{ shot?: string; id?: string }>()
+  const state = useDiary()
+  const saved = state.finds.find((f) => f.item.id === params.id)?.item
   const [shot, setShot] = useState<Shot | undefined>(() => sessionShot(params.shot))
   const [photos, setPhotos] = useState<Partial<Record<Panel, Shot>>>({})
   const [panel, setPanel] = useState<Panel>('Ingredients')
   const [busy, setBusy] = useState(!!shot)
-  const [name, setName] = useState('')
-  const [label, setLabel] = useState<Label>(() => parseLabel(''))
-  const [amounts, setAmounts] = useState<Record<string, string>>({})
+  const [name, setName] = useState(saved?.name ?? '')
+  const [label, setLabel] = useState<Label>(() => saved?.label ?? parseLabel(''))
+  const [amounts, setAmounts] = useState<Record<string, string>>(() =>
+    Object.fromEntries(Object.entries(saved?.values ?? {}).map(([k, v]) => [k, String(v)])),
+  )
   const [failure, setFailure] = useState(false)
   const [verified, verify] = useState(false)
-  const hit = labelConflict(label, useDiary().prefs.avoid)
+  const hit = labelConflict(label, state.prefs.avoid)
   const current = photos[panel]
   const valid = Object.values(amounts).every(
     (v) => !v || (/^\d*\.?\d+$/.test(v) && Number.isFinite(Number(v))),
@@ -105,7 +109,7 @@ export default function LabelReview() {
   }
   function confirm() {
     if (!ready) return
-    const id = 'label-' + uid()
+    const id = saved?.id ?? 'label-' + uid()
     const values: Values = {}
     for (const k of nutrients) if (amounts[k]) values[k] = Number(amounts[k])
     const item = {
@@ -117,6 +121,10 @@ export default function LabelReview() {
       ingredients: [],
     }
     remember({ item, source: 'label', suggested: [] })
+    if (saved) {
+      router.back()
+      return
+    }
     router.replace({
       pathname: '/food',
       params: {
@@ -131,11 +139,20 @@ export default function LabelReview() {
       title="Review label"
       footer={<Button title="Confirm label" disabled={!ready} onPress={confirm} />}
     >
+      {saved && (
+        <T tone="muted">
+          Corrections also update diary entries for this label. Check their portions if the serving
+          size changed.
+        </T>
+      )}
       <Field
         value={name}
         placeholder="Product name"
         accessibilityLabel="Product name"
-        onChangeText={setName}
+        onChangeText={(v) => {
+          verify(false)
+          setName(v)
+        }}
       />
       <View style={u.wrap}>
         {(['Ingredients', 'Nutrition Facts'] as const).map((p) => (
@@ -220,6 +237,9 @@ export default function LabelReview() {
         title="I checked the serving, units and values"
         onPress={() => verify(!verified)}
       />
+      {(!name.trim() || !label.serving.trim()) && (
+        <T tone="muted">Enter the product name and printed serving size to continue.</T>
+      )}
     </Page>
   )
 }

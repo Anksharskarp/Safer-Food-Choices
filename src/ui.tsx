@@ -1,5 +1,7 @@
 import React, { type ReactNode } from 'react'
 import {
+  Image,
+  type ImageSourcePropType,
   View,
   Text,
   TextInput,
@@ -144,14 +146,16 @@ export function LinkText({
 export function IconButton({
   icon: Icon,
   label,
+  disabled,
   onPress,
 }: {
+  disabled?: boolean
   icon: LucideIcon
   label: string
   onPress: () => void
 }) {
   return (
-    <Tap label={label} onPress={onPress} style={styles.center}>
+    <Tap disabled={disabled} label={label} onPress={onPress} style={styles.center}>
       <Icon color={c.ink} size={size.icon} />
     </Tap>
   )
@@ -159,11 +163,13 @@ export function IconButton({
 export function Row({
   title,
   detail,
+  photo,
   onPress,
   active,
   icon: Icon,
 }: {
   title: string
+  photo?: ImageSourcePropType
   detail?: string
   onPress: () => void
   active?: boolean
@@ -171,6 +177,13 @@ export function Row({
 }) {
   return (
     <Tap onPress={onPress} selected={active} style={[styles.row, styles.rule, styles.item]}>
+      {photo && (
+        <Image
+          source={photo}
+          style={{ width: size.thumbnail, height: size.thumbnail, borderRadius: radius.button }}
+          accessible={false}
+        />
+      )}
       {Icon && <Icon color={c.leaf} />}
       <View style={styles.fill}>
         <T kind="label">{title}</T>
@@ -220,6 +233,7 @@ export function Page({
       <ScrollView
         style={styles.fill}
         automaticallyAdjustKeyboardInsets={false}
+        keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: s.xl }}
       >
