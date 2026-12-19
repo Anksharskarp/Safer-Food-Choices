@@ -9,7 +9,7 @@
 | Signed application identifier | `3CWB876YY4.app.pip.fieldguide` |
 | Workspace, scheme and target | `ios/Pip.xcworkspace`, `Pip`, `Pip` |
 | Local iPhone test | Apple Development certificate issued to the approved team, with the phone covered by the development profile |
-| TestFlight and App Store | App Store Connect record for the explicit bundle ID under the same individual membership, with distribution signing for that team |
+| TestFlight and App Store | **Pip - Food Identifier** in App Store Connect, with Apple Distribution signing for the individual team |
 | Android application ID | `app.pip.fieldguide` |
 | Google Play | Publisher account and upload key are unconfirmed. Verify both with the owner before any Play upload. |
 
@@ -67,12 +67,24 @@ security cms -D -i "$APP/embedded.mobileprovision" | \
 
 Check the app identifier, team and certificate type against the table. The certificate name’s parenthesized suffix can be a certificate-specific identifier. Use `TeamIdentifier` and the signed entitlements to determine ownership. In Xcode, confirm profile validity and device inclusion. Keep full output private.
 
-The verified 1.0.0 (1) development build used the individual team’s wildcard profile with the exact signed identifier above. This confirms local device signing only. Explicit App ID registration and App Store Connect ownership still need verification before distribution.
+The 1.0.0 (1) device build used a wildcard development profile. The App Store export of 1.0.0 (2) used the individual team’s explicit store profile. Both have the same signed application identifier.
+
+## Check an IPA before Transporter
+
+Use a trusted local **App Store Connect** export. From the matching checkout on macOS with Xcode and Python 3 installed, run the following command with the new file path.
+
+```sh
+python3 scripts/check-ipa.py dist/Pip-AppStore-1.0.0-2.ipa
+```
+
+The [check](../scripts/check-ipa.py) verifies the signed app and nested code, distribution identity, team, app ID, TestFlight entitlements, profile expiration and exact signing certificate inclusion. It checks the version and build against `app.json`. It extracts into a temporary directory and makes no changes to signing settings. A pass still requires checking build availability in App Store Connect. Skip Transporter if Xcode already uploaded the build.
 
 ## If signing fails
 
 | Symptom | Next check |
 | --- | --- |
+| Transporter 90161, missing code-signing certificate | Stop and check the exact IPA. Re-export the Release archive using App Store Connect under the individual team. For manual signing, the [store provisioning profile](https://developer.apple.com/help/account/provisioning-profiles/create-an-app-store-provisioning-profile/) must include the selected Apple Distribution certificate. Verify the fresh export. Never upload the development IPA. |
+| `errSecInternalComponent` during export | Confirm the personal distribution identity has a private key in the unlocked login keychain. Retry with the Mac awake. Allow the codesign prompt locally only for the verified key. Never share a password or grant all apps access. |
 | Only company or free teams are available | Confirm the personal email and membership in Xcode. Stop until the individual membership appears. |
 | Two certificates display the same person’s name | Select the individual team and inspect the certificate’s organizational unit. It must match the approved team ID. Leave the other certificate untouched. |
 | Missing signing identity or profile | Under the individual team, check for a valid Apple Development certificate with its private key and a profile covering the target phone. Coordinate changes with the owner. |
