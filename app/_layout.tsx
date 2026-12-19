@@ -11,14 +11,11 @@ import { StatusBar } from 'expo-status-bar'
 void SplashScreen.preventAutoHideAsync()
 pruneImages()
 async function openGuide() {
-  const name = 'foods-v1.db'
-  await importDatabaseFromAssetAsync(name, { assetId: require('../data/foods-v1.db') })
+  const name = 'foods-v2.db'
+  await importDatabaseFromAssetAsync(name, { assetId: require('../data/foods-v2.db') })
   const db = await openDatabaseAsync(name)
-  try {
-    loadCatalog(await db.getAllAsync<RecordRow>('SELECT * FROM food'))
-  } finally {
-    await db.closeAsync()
-  }
+  const rows = await db.getAllAsync<RecordRow>("SELECT * FROM food WHERE kind!='reference'")
+  loadCatalog(rows, (sql, ...params) => db.getAllSync<RecordRow>(sql, ...params))
 }
 export default function Layout() {
   const [guide, setGuide] = useState('loading')

@@ -32,3 +32,9 @@ XCTest exercised the tomato photo through confirmation, pantry, toast, beans, a 
 ## Verified builds
 
 The R8 fix passed an offline Android release retest. Both native debug and release configurations compiled. The final iOS release repeated the kitchen flow after local deletion. Blurred label review asked for a clearer photo. Android OCR, manual cannellini lookup and the system settings route worked with camera access denied. Adjusted image height to keep secondary actions visible on a short screen with enlarged text. All six automated test groups, lint, strict types and formatting passed. See [device checks](testing.md) for the remaining physical-device pass.
+
+## Completion pass
+
+Audit found dead ends for foods outside the starter list, substitution-only ingredients and planned recipes. Expand the searchable USDA catalog, photo coverage and cooking paths, then retest release flows, capture real store screens, add contribution and cleanup instructions and remove generated build waste.
+
+The v2 catalog contains 7,793 USDA records, including 172 linked ingredients and 58 prepared foods. Tests walk all 69 recipes and validate household weights and search. The 210 food prompts were tried on food, mixed and non-food photos. Banana and plantain still need human review.

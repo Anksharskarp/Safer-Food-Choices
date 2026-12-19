@@ -3,7 +3,7 @@ import { View, Image, useWindowDimensions } from 'react-native'
 import { useLocalSearchParams, router } from 'expo-router'
 import { Bookmark, CheckCircle2, ChevronDown, Plus } from 'lucide-react-native'
 import { Page, T, Button, LinkText, Amounts, Row, styles as u } from '../src/ui'
-import { byId, asFood, mealFoods } from '../src/catalog'
+import { byId, asFood, foodFor } from '../src/catalog'
 import { flag, portion, recipe, useDiary, home } from '../src/store'
 import { dayKey } from '../src/journal'
 import { foodRisk, labelIdea } from '../src/labels'
@@ -23,7 +23,7 @@ export default function Food() {
   const [source, setSource] = useState(false)
   const [expanded, expand] = useState(false)
   const find = state.finds.find((f) => f.item.id === id)
-  const food = byId[id]
+  const food = foodFor(id)
   const item = food ? asFood(id) : find?.item
   if (!item)
     return (
@@ -31,7 +31,7 @@ export default function Food() {
         <T>Find unavailable.</T>
       </Page>
     )
-  const meal = mealFoods.includes(id) || !!item.label
+  const meal=food?.kind!=='ingredient'
   const saved = state.saved.includes(id)
   const have = state.pantry.includes(id)
   const risk = food && foodRisk(id, state.prefs.avoid)
@@ -44,7 +44,7 @@ export default function Food() {
         risk.word +
         '” on your avoid list. Check the package or ask the cook.'
       : meal
-        ? 'Check how this was prepared before using the typical portion values.'
+        ? !food?'Saved by name. Nutrients are unknown.':food.kind==='reference'?'Check the preparation and portion before logging.': 'Use the typical values only if the preparation matches your meal.'
         : ((ideas[0] &&
             (ideas[0].recipe.items[0].id === id
               ? ideas[0].recipe.idea
@@ -63,7 +63,7 @@ export default function Food() {
       footer={
         meal ? (
           <Button title="Log meal" onPress={() => portion(item)} />
-        ) : ideas.length && !expanded ? (
+        ) : ideas.length > 0 && !expanded ? (
           <Button title="Find recipes" onPress={() => expand(true)} />
         ) : undefined
       }
@@ -102,6 +102,7 @@ export default function Food() {
           onPress={() => flag('pantry', id)}
         />
       </View>
+      <LinkText title="Plan for later" onPress={()=>portion(item,true)}/>
       {!meal && <LinkText title="Log portion" onPress={() => portion(item)} />}
       {meal && !!ideas.length && !expanded && (
         <LinkText title="Find recipes" onPress={() => expand(true)} />

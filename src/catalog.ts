@@ -18,7 +18,10 @@ export type Item = {
   ingredients: string[]
   label?: Label
 }
+export type Measure = { name: string; grams: number }
 export type Food = {
+  kind: 'ingredient' | 'meal' | 'reference'
+  portions: Measure[]
   id: string
   name: string
   fdc: number
@@ -27,28 +30,74 @@ export type Food = {
   aliases: string
   values: Values
 }
-export type RecordRow = Omit<Food, 'values'> & Record<keyof Values, number | null>
+export type RecordRow = Omit<Food, 'values' | 'portions'> & { portions: string } & Record<
+    keyof Values,
+    number | null
+  >
 export const foods: Food[] = []
 export const byId: Record<string, Food> = Object.create(null)
-export function loadCatalog(rows: RecordRow[]) {
+type Query = (sql: string, ...params: string[]) => RecordRow[]
+let read: Query | undefined
+export function loadCatalog(rows: RecordRow[], query?: Query) {
+  read = query
   if (foods.length) return
   if (!rows.length) throw Error('Empty field guide')
-  for (const row of rows) {
-    const { id, name, fdc, description, date, aliases } = row
-    const values: Values = {}
-    for (const key of nutrients) if (row[key] != null) values[key] = row[key]
-    const record = { id, name, fdc, description, date, aliases, values }
-    foods.push(record)
-    byId[id] = record
+  for (const row of rows) foods.push(register(row))
+}
+function register(row: RecordRow) {
+  if (byId[row.id]) return byId[row.id]
+  const { id, name, fdc, description, date, aliases } = row
+  const values: Values = {}
+  for (const key of nutrients) if (row[key] != null) values[key] = row[key]
+  const record: Food = {
+    id,
+    name,
+    fdc,
+    description,
+    date,
+    aliases,
+    values,
+    kind: row.kind,
+    portions: JSON.parse(row.portions),
   }
+  return (byId[id] = record)
 }
 export const byRecipe = Object.assign(
   Object.create(null) as Record<string, (typeof recipes)[number]>,
   Object.fromEntries(recipes.map((r) => [r.id, r])),
 )
-export const mealFoods = ['pizza', 'soup', 'oatmeal', 'hummus']
+// Extended records are loaded on demand, including on a cold start with saved items.
+export function foodFor(id: string): Food | undefined {
+  if (byId[id]) return byId[id]
+  if (!id?.startsWith('fdc-')) return
+  const row = read?.('SELECT * FROM food WHERE id=?', id)[0]
+  return row && register(row)
+}
+export function references(q: string, limit = 20) {
+  const query = clean(q)
+  if (query.length < 3 || !read) return []
+  const parts = query.split(' ').slice(0, 10)
+  const where = parts.map(() => '(name LIKE ? OR CAST(fdc AS TEXT)=?)').join(' AND ')
+  return read(
+    "SELECT * FROM food WHERE kind='reference' AND " +
+      where +
+      ' ORDER BY length(name),fdc LIMIT ' +
+      Math.max(1, Math.floor(limit)),
+    ...parts.flatMap((w) => ['%' + w + '%', w]),
+  ).map(register)
+}
+export function namedItem(id: string, name: string): Item {
+  return { id, name: name.trim(), unit: 'serving', ingredients: [], values: {} }
+}
+export function portionAmount(input: string, grams = 1) {
+  const value = input.trim().replace(',', '.')
+  const amount = Number(value) * grams
+  return /^\d*\.?\d+$/.test(value) && Number.isFinite(amount) && amount > 0 && amount < 100000
+    ? Number(amount.toFixed(6)) || null
+    : null
+}
 export function asFood(id: string): Item {
-  const { name, values } = byId[id]
+  const { name, values } = foodFor(id)!
   return { name, id, values, unit: 'g', ingredients: [id] }
 }
 export function asMeal(id: string, items: Ingredient[]): Item {
@@ -71,18 +120,26 @@ export function asMeal(id: string, items: Ingredient[]): Item {
 }
 export const clean = (s: string) =>
   s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
 export function matches(q: string, ...text: string[]) {
   const haystack = clean(text.join(' '))
+  if (q.trim() && !clean(q)) return false
   return clean(q)
     .split(' ')
-    .every((word) => haystack.includes(word))
+    .every(
+      (word) =>
+        haystack.includes(word) ||
+        (word.length > 3 &&
+          haystack.includes(word.replace(/ies$/, 'y').replace(/oes$/, 'o').replace(/s$/, ''))),
+    )
 }
 export function search(q: string) {
   return foods
-    .filter((f) => matches(q, f.name, f.aliases, f.id))
+    .filter((f) => matches(q, f.name, f.aliases, f.id, String(f.fdc)))
     .sort(
       (a, b) =>
         Number(clean(b.name) === clean(q)) - Number(clean(a.name) === clean(q)) ||

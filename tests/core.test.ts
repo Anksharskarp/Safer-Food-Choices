@@ -8,6 +8,9 @@ import {
   search,
   byId,
   asFood,
+  foodFor,
+  references,
+  portionAmount,
   asMeal,
   byRecipe,
 } from '../src/catalog'
@@ -18,9 +21,11 @@ import { dayKey, shiftDay, initial, journal, totals, type Entry, type DB } from 
 import { identify } from '../src/recognition'
 import vectors from '../data/prototypes.json'
 
-const guide = new DatabaseSync('data/foods-v1.db', { readOnly: true })
-loadCatalog(guide.prepare('SELECT * FROM food').all() as RecordRow[])
-guide.close()
+const guide = new DatabaseSync('data/foods-v2.db', { readOnly: true })
+loadCatalog(
+  guide.prepare("SELECT * FROM food WHERE kind!='reference'").all() as RecordRow[],
+  (sql, ...params) => guide.prepare(sql).all(...params) as RecordRow[],
+)
 function open() {
   const conn = new DatabaseSync(':memory:')
   const db: DB = {
@@ -40,17 +45,14 @@ const lunch: Entry = {
   planned: true,
 }
 test('versioned records, recipe paths and prompt references', () => {
-  assert(foods.length >= 100 && recipes.length >= 30)
+  assert(foods.length >= 230 && recipes.length >= 69)
   const ids = [...foods, ...recipes].map((f) => f.id)
   assert.equal(ids.length, new Set(ids).size)
   assert.equal(new Set(foods.map((f) => f.fdc)).size, foods.length)
   for (const f of foods) {
     assert(f.name && f.description && f.date && f.fdc && f.values.kcal != null)
     assert(Object.values(f.values).every((v) => v >= 0 && Number.isFinite(v)))
-    assert(
-      recipes.some((r) => r.items.some((i) => i.id === f.id || i.alternative === f.id)),
-      f.id,
-    )
+    assert(f.kind === 'meal' || recipes.some((r) => r.items.some((i) => i.id === f.id)), f.id)
   }
   for (const [key, v] of Object.entries(vectors)) {
     assert.equal(v.length, 512)
@@ -162,4 +164,18 @@ test('scaling preserves preparation times and weights', () => {
   assert(!foodRisk('pb', ['milk']))
   assert(foodRisk('tomato', ['tomatoes']))
   assert(foodRisk('tuna', ['fish']))
+})
+
+test('extended USDA search, local weights, plural and accent lookup', () => {
+  assert.equal((guide.prepare('SELECT count(*) n FROM food').get() as { n: number }).n, 7793)
+  assert(search('jalapeno').some((x) => x.id === 'jalapeno'))
+  assert(search('apples').some((x) => x.id === 'apple'))
+  assert(search('jalapeño').some((x) => x.id === 'jalapeno'))
+  assert.equal(foodFor('fdc-168927')?.fdc, 168927)
+  assert(references('pasta dry').some((x) => x.fdc === 168927))
+  assert.deepEqual(references("x' OR 1=1 --"), references('x or 1 1'))
+  assert.equal(byId.tomato.portions.find((p) => p.name.startsWith('1 medium whole'))?.grams, 123)
+  for (const food of foods) for (const p of food.portions) assert(p.name && p.grams > 0)
+  assert.equal(portionAmount('1,5', 123), 184.5)
+  for (const s of ['', '-1', '0', '1e3', '1/2', 'abc']) assert.equal(portionAmount(s), null)
 })

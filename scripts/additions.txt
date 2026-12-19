@@ -1,0 +1,125 @@
+171697|apricot|Apricot
+173946|blackberry|Blackberries|blackberry
+173021|fig|Figs
+169134|pomegranate|Pomegranate|arils
+169926|papaya|Papaya
+173044|guava|Guava
+169105|mandarin|Mandarin orange|tangerine,clementine
+169943|persimmon|Persimmon
+169086|lychee|Lychee|litchi
+169108|passion|Passion fruit|granadilla,maracuja
+169092|cantaloupe|Cantaloupe|muskmelon
+169911|honeydew|Honeydew melon
+169130|plantain|Yellow plantain|platano
+170169|coconut|Coconut meat|coconut flesh
+171722|cranberry|Cranberries|cranberry
+167746|lemon-fruit|Lemon
+168155|lime-fruit|Lime
+169246|leek|Leek
+170383|sprouts|Brussels sprouts
+169295|butternut|Butternut squash
+168450|pumpkin|Pumpkin purée|canned pumpkin
+169311|artichoke|Boiled artichoke
+170390|bok-choy|Bok choy|pak choi,pak choy
+169385|fennel|Fennel bulb
+169991|chard|Swiss chard
+169994|chives|Chives
+172233|dill|Dill
+173474|mint|Fresh mint|peppermint
+168576|jalapeno|Jalapeño|jalapeno
+169094|olives|Black olives
+168558|pickle|Dill pickle|gherkin
+169279|sauerkraut|Sauerkraut
+170392|kimchi|Cabbage kimchi
+168914|rice-noodles|Rice noodles|vermicelli
+168907|soba|Soba noodles|buckwheat noodles
+170287|bulgur|Bulgur|bulghur
+168871|millet|Millet
+174916|pita|Whole wheat pita|pitta
+172684|rye|Rye bread
+174899|bagel|Plain bagel
+171845|naan|Naan
+172179|cottage|Cottage cheese
+170851|ricotta|Ricotta
+173418|cream-cheese|Cream cheese
+171251|swiss|Swiss cheese
+172197|goat|Goat cheese|chevre
+170556|pepitas|Pumpkin seeds|pepitas
+170184|pistachio|Pistachios
+170581|hazelnut|Hazelnuts|filberts
+170191|tahini|Tahini|sesame paste
+174278|tamari|Tamari|soy sauce
+175139|sardine|Canned sardines
+171956|cod|Baked cod
+172004|trout|Cooked trout
+173687|lox|Smoked salmon|lox
+167914|bacon|Cooked bacon|pork bacon
+172467|tempeh|Cooked tempeh
+175200|pinto|Pinto beans
+172442|miso|Miso paste
+174524|salsa|Tomato salsa
+171009|mayo|Mayonnaise|mayo
+172234|mustard|Yellow mustard
+170427|green-pepper|Green bell pepper|green capsicum
+169383|yellow-pepper|Yellow bell pepper|yellow capsicum
+169260|okra|Okra|bhindi
+169242|shiitake|Shiitake mushrooms
+170465|turnip|Turnip
+170068|watercress|Watercress
+169711|sticky-rice|Sticky rice|glutinous rice
+173731|baked-beans|Baked beans
+# Meals, prepared foods and drinks
+173423|fried-egg|Fried egg|sunny side up
+172187|scrambled|Scrambled eggs
+172185|omelet|Omelet|omelette
+175009|pancake|Pancakes|flapjacks
+175039|waffle|Waffles
+174987|croissant|Butter croissant
+172765|muffin|Blueberry muffin
+172697|cake|Chocolate cake
+174992|donut|Glazed doughnut|donut
+175012|pie|Apple pie
+172713|brownie|Brownies
+172717|cookie|Chocolate chip cookie
+172711|cheesecake|Cheesecake
+167959|popcorn|Air-popped popcorn
+169677|chips|Potato chips|crisps
+169064|pretzel|Soft pretzel
+170693|burger|Hamburger|burger
+170294|cheeseburger|Cheeseburger
+172038|burrito|Bean burrito
+170291|nachos|Cheese nachos
+173333|lasagna|Cheese lasagna|lasagne
+171881|coffee|Brewed coffee|black coffee
+171917|green-tea|Green tea
+174852|cola|Cola|soda
+169098|orange-juice|Orange juice|oj
+167771|apple-juice|Apple juice
+169768|mashed|Mashed potatoes
+172391|wing|Fried chicken wing
+167575|ice-cream|Vanilla ice cream
+167658|taco|Beef taco
+167659|arroz|Chicken and rice|arroz con pollo
+167660|empanada|Beef empanada
+167661|pupusa|Bean pupusa
+167664|tamale|Corn tamale|tamal
+167667|egg-roll|Egg roll
+167668|fried-rice|Fried rice without meat
+167675|general-tso|General Tso’s chicken
+167676|kung-pao|Kung pao chicken
+167677|lo-mein|Vegetable lo mein
+167679|orange-chicken|Orange chicken
+168062|chicken-parm|Chicken Parmesan
+168063|rice-pudding|Rice pudding|arroz con leche
+168070|arepa|Arepa
+168083|chow-mein|Chicken chow mein
+169016|steak|Sirloin steak
+169026|coleslaw|Coleslaw
+169027|onion-rings|Onion rings
+169028|chili|Beef and bean chili|chilli
+169029|meatballs|Spaghetti and meatballs
+169035|quesadilla|Cheese quesadilla
+169038|ravioli|Cheese ravioli with marinara
+169836|fries|French fries|fries
+169839|mac|Macaroni and cheese|mac and cheese,mac n cheese
+169848|hash|Hash browns

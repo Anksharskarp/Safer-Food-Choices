@@ -1,4 +1,4 @@
-import { type Label, type Values, byId, clean } from './catalog'
+import { type Label, type Values, foodFor, clean } from './catalog'
 
 const patterns: Record<keyof Values, RegExp> = {
   kcal: /\bcalories\s*:?\s*(\d+(?:\.\d+)?)(?![\d.])(?=\s|$)/i,
@@ -13,7 +13,7 @@ export function parseLabel(text: string): Label {
     if (m && Number.isFinite(Number(m[1]))) values[k] = Number(m[1])
   }
   const sections = text.split(
-    /\b(may\s+contain(?:s)?|contains?|ingredients?|nutrition facts)\b\s*:?\s*/i,
+    /\b(may\s+contain(?:s)?|contains?(?!\s+(?:less|under|\d))|ingredients?|nutrition facts)\b\s*:?\s*/i,
   )
   const result: Label = {
     ingredients: '',
@@ -26,8 +26,8 @@ export function parseLabel(text: string): Label {
   for (let i = 1; i < sections.length; i += 2) {
     const key = sections[i].toLowerCase()
     if (key.startsWith('nutrition')) continue
-    result[key.startsWith('may') ? 'may' : key.startsWith('ing') ? 'ingredients' : 'contains'] +=
-      sections[i + 1].trim() + ' '
+    const field = key.startsWith('may') ? 'may' : key.startsWith('ing') ? 'ingredients' : 'contains'
+    result[field] = [result[field], sections[i + 1].trim()].filter(Boolean).join(' ')
   }
   if (sections.length === 1 && !/nutrition|calories|serving size/i.test(text))
     result.ingredients = text
@@ -46,10 +46,14 @@ const groups: Record<string, string[]> = {
     'mozzarella',
     'parmesan',
     'cream',
+    'ricotta',
+    'caseinate',
+    'buttermilk',
+    'ghee',
   ],
-  soy: ['soybean', 'tofu', 'edamame', 'soya'],
+  soy: ['soybean', 'tofu', 'edamame', 'soya', 'miso', 'tempeh', 'tamari'],
   peanut: ['groundnut'],
-  wheat: ['spaghetti', 'couscous', 'bread'],
+  wheat: ['bread', 'spaghetti', 'couscous', 'bulgur', 'pita', 'naan', 'bagel'],
   'tree nut': [
     'almond',
     'pecan',
@@ -60,11 +64,22 @@ const groups: Record<string, string[]> = {
     'macadamia',
     'brazil nut',
   ],
-  fish: ['salmon', 'tuna', 'cod', 'anchovy'],
+  fish: ['salmon', 'tuna', 'cod', 'anchovy', 'trout', 'sardine', 'lox'],
   shellfish: ['shrimp', 'prawn', 'crab', 'lobster', 'crustacean'],
-  sesame: ['tahini'],
+  sesame: ['tahini', 'benne'],
   egg: ['albumen'],
-  gluten: ['barley', 'wheat', 'bread', 'spaghetti', 'couscous', 'rye'],
+  gluten: [
+    'barley',
+    'bulgur',
+    'pita',
+    'naan',
+    'bagel',
+    'wheat',
+    'bread',
+    'spaghetti',
+    'couscous',
+    'rye',
+  ],
 }
 export function conflict(text: string, avoid: string[]) {
   const normalized = ' ' + clean(text) + ' '
@@ -104,7 +119,23 @@ export function labelConflict(label: Label, avoid: string[]) {
   }
 }
 const possible: Record<string, string> = {
-  hummus: 'sesame',
+  hummus: 'sesame chickpeas garlic',
+  rye: 'wheat soy milk sesame egg',
+  bagel: 'wheat egg milk soy sesame',
+  pita: 'sesame milk',
+  naan: 'wheat milk egg',
+  soba: 'wheat',
+  kimchi: 'shellfish fish shrimp',
+  mayo: 'egg soy',
+  miso: 'barley',
+  tamari: 'wheat',
+  'baked-beans': 'pork mustard',
+  scrambled: 'milk butter',
+  burger: 'wheat sesame dairy soy',
+  cheeseburger: 'wheat sesame milk soy',
+  pancake: 'milk wheat egg',
+  waffle: 'wheat egg milk',
+  omelet: 'milk',
   pizza: 'wheat milk soy',
   soup: 'milk wheat',
   bread: 'soy milk egg sesame',
@@ -115,7 +146,7 @@ const possible: Record<string, string> = {
   oatmeal: 'gluten',
 }
 export function foodRisk(id: string, avoid: string[]) {
-  const food = byId[id]
+  const food = foodFor(id)
   if (!food) return
   const match = conflict([food.name, food.aliases].join(' '), avoid)
   if (match) return { ...match, possible: false }
