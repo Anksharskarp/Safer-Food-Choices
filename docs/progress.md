@@ -12,3 +12,7 @@ Read the build brief. Empty app repository. Expo reference lists SDK 58, React N
 ## Feasibility
 
 CLIP B/32 quantized vision encoder and text prototypes on host ranked tomato first for a vine photo and dog for a dog, in an eight-prompt trial. Verified tomato lookup 170457 and white beans 175203 in USDA SR Legacy. Compared light/dark layouts in Chrome. Full mapping and native runs still needed.
+
+## Catalog and native integration
+
+Generated 106 foods from the pinned USDA archive. Mapped CLIP to 91 food and 24 rejection prompts. Checked real food and non-food photos on the host. The pale vine shot is ambiguous with cherries. Dark and market tomatoes rank first. CocoaPods installed after switching from the failing runtime CDN to Microsoft's checksum-checked NuGet distribution. Native compilation in progress. Recipes, journal and screens next.

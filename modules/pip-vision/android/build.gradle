@@ -1,0 +1,14 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+group = 'app.pip.vision'
+version = '1.0.0'
+android {
+  namespace "app.pip.vision"
+  sourceSets.main.assets.srcDirs += ["../model"]
+}
+dependencies {
+  implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.22.0'
+  implementation 'com.google.mlkit:text-recognition:16.0.1'
+}

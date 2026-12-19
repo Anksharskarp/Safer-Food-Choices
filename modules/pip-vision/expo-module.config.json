@@ -1,0 +1,1 @@
+{"platforms":["apple","android"],"apple":{"modules":["PipVisionModule"],"podspecPath":"PipVision.podspec"},"android":{"modules":["app.pip.vision.PipVisionModule"]}}

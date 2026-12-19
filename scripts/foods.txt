@@ -1,0 +1,106 @@
+tomato|Tomato|tomatoes, red, ripe, raw, year|tomatoes,roma
+white-beans|White beans|beans, white, mature seeds, cooked, boiled, without|cannellini,white bean
+bread|Whole wheat bread|bread, whole-wheat, commercially prepared|toast,bread
+garlic|Garlic|garlic, raw
+oil|Olive oil|oil, olive, salad
+lemon|Lemon juice|lemon juice, raw|lemon
+spinach|Spinach|spinach, raw
+basil|Basil|basil, fresh
+cucumber|Cucumber|cucumber, with peel, raw
+onion|Onion|onions, raw
+pepper|Red bell pepper|peppers, sweet, red, raw|capsicum
+carrot|Carrot|carrots, raw
+celery|Celery|celery, raw
+potato|Potato|potatoes, flesh and skin, raw
+sweet-potato|Sweet potato|sweet potato, raw, unprepared|yam
+broccoli|Broccoli|broccoli, raw
+cauliflower|Cauliflower|cauliflower, raw
+kale|Kale|kale, raw
+zucchini|Zucchini|squash, summer, zucchini, includes skin, raw|courgette
+mushroom|White mushrooms|mushrooms, white, raw|button mushroom
+cabbage|Cabbage|cabbage, raw
+romaine|Romaine lettuce|lettuce, cos or romaine, raw
+radish|Radish|radishes, raw
+arugula|Arugula|arugula, raw|rocket
+asparagus|Asparagus|asparagus, raw
+beet|Beet|beets, raw|beetroot
+eggplant|Eggplant|eggplant, raw|aubergine
+scallion|Scallions|onions, spring or scallions|green onion
+parsley|Parsley|parsley, fresh
+cilantro|Cilantro|coriander (cilantro) leaves, raw|coriander
+ginger|Ginger|ginger root, raw
+corn|Sweet corn|corn, sweet, yellow, raw
+peas|Green peas|peas, green, frozen, cooked, boiled, drained, without
+green-beans|Green beans|beans, snap, green, raw
+avocado|Avocado|avocados, raw, all commercial
+lime|Lime juice|lime juice, raw
+apple|Apple|apples, raw, with skin
+banana|Banana|bananas, raw
+orange|Orange|oranges, raw, all commercial
+pear|Pear|pears, raw
+berries|Blueberries|blueberries, raw
+strawberry|Strawberries|strawberries, raw|strawberry
+raspberry|Raspberries|raspberries, raw|raspberry
+mango|Mango|mangos, raw
+pineapple|Pineapple|pineapple, raw, all varieties
+melon|Watermelon|watermelon, raw
+grape|Grapes|grapes, red or green
+peach|Peach|peaches, yellow, raw
+plum|Plum|plums, raw
+kiwi|Kiwi|kiwifruit, green, raw
+cherry|Cherries|cherries, sweet, raw
+grapefruit|Grapefruit|grapefruit, raw, pink and red, all areas
+date|Dates|dates, medjool
+raisin|Raisins|raisins, dark, seedless
+chickpeas|Chickpeas|chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without|garbanzos
+black-beans|Black beans|beans, black, mature seeds, cooked, boiled, without
+lentils|Lentils|lentils, mature seeds, cooked, boiled, without
+kidney|Kidney beans|beans, kidney, red, mature seeds, cooked, boiled, without
+edamame|Edamame|edamame, frozen, prepared|soybeans
+tofu|Firm tofu|tofu, raw, firm, prepared with calcium sulfate|bean curd,soy
+rice|Brown rice|rice, brown, long-grain, cooked
+white-rice|White rice|rice, white, long-grain, regular, enriched, cooked
+quinoa|Quinoa|quinoa, cooked
+oats|Rolled oats|cereals, oats, regular and quick, not fortified, dry|oatmeal oats
+pasta|Spaghetti|pasta, cooked, unenriched, without added salt|pasta
+couscous|Couscous|couscous, cooked
+barley|Barley|barley, pearled, cooked
+tortilla|Corn tortillas|tortillas, ready-to-bake or -fry, corn
+flour|Wheat flour|wheat flour, white, all-purpose, enriched, bleached
+egg|Egg|egg, whole, cooked, hard-boiled|boiled egg
+milk|Whole milk|milk, whole, 3.25% milkfat, with added vitamin d
+yogurt|Greek yogurt|yogurt, greek, plain, nonfat|yoghurt
+feta|Feta cheese|cheese, feta
+cheddar|Cheddar|cheese, cheddar (
+mozzarella|Mozzarella|cheese, mozzarella, whole milk
+parmesan|Parmesan|cheese, parmesan, hard
+butter|Unsalted butter|butter, without salt
+chicken|Roast chicken|chicken, broilers or fryers, breast, meat only, cooked, roasted
+salmon|Salmon|fish, salmon, atlantic, farmed, cooked, dry heat
+tuna|Canned tuna|fish, tuna, light, canned in water, drained solids
+shrimp|Shrimp|crustaceans, shrimp, cooked|prawns
+beef|Ground beef|beef, ground, 90% lean meat / 10% fat, crumbles, cooked, pan-browned
+turkey|Turkey|turkey, whole, breast, meat only, cooked, roasted
+pork|Pork tenderloin|pork, fresh, loin, tenderloin, separable lean only, cooked, roasted
+almonds|Almonds|nuts, almonds
+walnuts|Walnuts|nuts, walnuts, english
+pecans|Pecans|nuts, pecans
+cashews|Cashews|nuts, cashew nuts, raw
+peanuts|Peanuts|peanuts, all types, dry-roasted, without salt
+pb|Peanut butter|peanut butter, smooth style, without salt
+chia|Chia seeds|seeds, chia seeds, dried
+sesame|Sesame seeds|seeds, sesame seeds, whole, dried
+sunflower|Sunflower kernels|seeds, sunflower seed kernels, dried
+cumin|Cumin|spices, cumin seed
+cinnamon|Cinnamon|spices, cinnamon, ground
+paprika|Paprika|spices, paprika
+black-pepper|Black pepper|spices, pepper, black
+vinegar|Cider vinegar|vinegar, cider
+honey|Honey|honey
+maple|Maple syrup|syrups, maple
+cocoa|Cocoa powder|cocoa, dry powder, unsweetened
+chocolate|Dark chocolate|chocolate, dark, 70-85%
+pizza|Cheese pizza|pizza, cheese topping, regular crust, frozen, cooked
+hummus|Hummus|hummus, home prepared
+soup|Tomato soup|soup, tomato, canned, prepared with equal volume water
+oatmeal|Oatmeal|cereals, oats, regular and quick, unenriched, cooked with water (includes boiling and microwaving), without salt|porridge
