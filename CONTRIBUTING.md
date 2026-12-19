@@ -1,0 +1,43 @@
+# Contributing to Pip
+
+Start with the [setup](README.md), [architecture](docs/architecture.md) and [device checks](docs/testing.md). Pick one user-visible problem or reproducible engineering failure. Describe the starting state, the action, the observed result and the expected result. Search for an existing implementation and test before adding a new abstraction.
+
+## Work in small changes
+
+1. Check `git status --short --branch`. Preserve local work and use a topic branch. Reproduce the problem on the base revision.
+2. Add a regression case near the behavior. For a diary change, cover the stored record after reopening and at least one failure or undo path. For a UI fix, capture the failing state with test data.
+3. Keep Expo Router screens thin. Put pure rules in src, shared controls in src/ui.tsx and visual constants in src/tokens.ts. Keep native integrations in modules, outside generated projects. Make changes small enough to explain line by line.
+4. Run the checks below. Read the entire staged diff, including generated data, lockfile changes and new files. Split unrelated changes into separate commits.
+5. Document behavior, limitations and reproduction steps where someone maintaining that feature will look. Use the [cleanup guide](docs/workspace.md) before handoff.
+
+```sh
+npm ci
+npm run format
+npm run verify
+git diff --check
+git diff --cached --check
+git diff --cached --stat
+```
+
+Verification runs strict TypeScript, lint, formatting checks and Node tests against the shipped database. Run `npm run check:store` for listing changes. Native smoke tests remain separate. Record which configurations actually ran, including any failures and untested devices.
+
+## Evidence expected in review
+
+| Change | Evidence |
+| --- | --- |
+| UI or navigation | Before and after from the app, back navigation, compact width, enlarged text, keyboard and a screen-reader pass. Include both platforms for shared UI when available. |
+| Recognition or OCR | Photo provenance, expected subject, raw candidates, accepted results, misses, an ambiguous example and a non-food control. Keep evaluation photos separate from tuning and store art. Check both native engines. |
+| Catalog or recipe | Source identifier, preparation, units, importer changes, stable IDs, links in both directions, substitutions and one hand-checked portion. Follow [data rules](docs/data.md). |
+| Journal or recommendations | Verify that only eaten food contributes, duplicate taps are harmless, changes persist and undo restores the suggestion. Test migration from existing data. |
+| Native code or dependencies | Explain the need, license, binary-size effect and offline implications. Build a release on each affected target. Review permissions and disclosure changes. |
+
+For a kitchen smoke test, import a tomato, confirm it, open the toast, mark white beans available, follow beans to the mash and log a planned lunch. Verify a single entry after a double tap. Edit and undo lunch. Confirm that a different date remains unchanged.
+
+## Quality bar for assisted work
+
+The submitter owns every line, source, test result and asset. The same standard applies to work produced with a code assistant. Disclose substantial generated changes and the independent checks you performed. Reject any output you cannot explain or reproduce.
+
+- Remove placeholders, fake predictions, unused fallbacks, generic comments, speculative wrappers, unrelated formatting and copied boilerplate. Explain only a decision or constraint that the code cannot convey.
+- Verify citations at the primary source. Never invent ingredients, nutrition values, measurements, licenses or device results. A screenshot must come from the running app. Include a concrete failure case for every claimed fix.
+- Keep personal data, private photos, account IDs, signing files, tokens and logs with device identifiers out of issues, prompts, commits and screenshots. Use fictional fixtures. Explain permission changes before asking anyone to test.
+- Keep the review focused. A concise report of a missed case helps reviewers more than a broad assurance that everything works. Say exactly what remains unverified.

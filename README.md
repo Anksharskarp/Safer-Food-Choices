@@ -1,17 +1,20 @@
 # Pip
 
-An offline food field guide for iOS and Android. Photograph food, check package text, find recipes in either direction and keep a local meal diary.
+Pip is an offline food field guide for iPhone and Android. Confirm a photo, review a package label, cook from what’s on hand, and plan or log meals. Search 7,793 USDA records and 69 original recipes. Photo suggestions cover 210 categories. Check ingredients and preparation yourself.
 
-Use Node 24, npm and a [native Expo build](https://docs.expo.dev/workflow/customizing/). For iOS use a Mac with Xcode 26.4 or newer and CocoaPods. For Android use JDK 17 and Android Studio with SDK 37, an emulator or a USB device, and `ANDROID_HOME` set.
+## Run locally
+
+Use Node 24 and npm. For iOS install Xcode with a simulator runtime and CocoaPods on macOS. For Android install JDK 17, Android Studio, SDK 37 and an emulator. Set `ANDROID_HOME` and add its platform-tools to PATH.
 
 ```sh
 npm ci
-npm run ios          # iOS simulator
-npm run android      # Android emulator or attached device
+npm run verify
+npm run ios       # simulator
+npm run android   # start an emulator first
 ```
 
-Run each platform separately. Later, use `npm start` with the installed development client. Expo Go lacks the local vision module. Dependency installation needs internet access. Release builds include the JS bundle, database, fonts, model and OCR support.
+Run one platform at a time. Later use `npm start` with the installed development client. Pip needs its native vision module. Installation and first compilation need internet. The release app runs without Metro or a network connection.
 
-Run `npm run check`, `npm run lint` and `npm test`. Use `npm run format` before committing.
+[Physical devices and signing](docs/devices.md) · [Store screenshots](store/README.md) · [Contributing](CONTRIBUTING.md) · [Workspace cleanup](docs/workspace.md)
 
-[Architecture](docs/architecture.md) · [Data and licenses](docs/data.md) · [Recognition](docs/model.md) · [Nutrition](docs/nutrition.md) · [Design](docs/design.md) · [Device checks](docs/testing.md) · [Progress](docs/progress.md)
+[Architecture](docs/architecture.md) · [Data and licenses](docs/data.md) · [Recognition](docs/model.md) · [Nutrition](docs/nutrition.md) · [Design](docs/design.md) · [Testing](docs/testing.md) · [Progress](docs/progress.md)

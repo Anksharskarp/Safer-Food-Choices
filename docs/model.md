@@ -1,6 +1,6 @@
 # What the camera recognizes
 
-Pip pairs a general-purpose CLIP ViT-B/32 image encoder with a fixed local food vocabulary. It is a zero-shot food classifier. It has 91 food prompts, including raw ingredients and a few dishes, plus 24 rejection prompts. The other 15 USDA foods are searchable. A pizza prediction names a category. The USDA entry describes a typical cheese pizza and cannot establish what the photographed dish contains.
+Pip pairs a general-purpose CLIP ViT-B/32 image encoder with a fixed local food vocabulary. It is a zero-shot food classifier. It has 210 food prompts, including ingredients and prepared dishes, plus 26 rejection prompts. The full 7,793-record catalog is searchable. Treat the distinction seriously when reporting coverage. A pizza prediction names a category. The USDA entry describes a typical cheese pizza and cannot establish what the photographed dish contains.
 
 The quantized ONNX vision graph occupies 89,117,001 bytes. Its SHA-256 is `583fd1110a514667812fee7d684952aaf82a99b959760c8d7dca7e0ab9839299`. See [model files and license](https://huggingface.co/Xenova/clip-vit-base-patch32/tree/6b7c523703ae26e39be4b03774966f8571c7f523) and [CLIP preprocessing](https://huggingface.co/Xenova/clip-vit-base-patch32/blob/6b7c523703ae26e39be4b03774966f8571c7f523/preprocessor_config.json).
 
@@ -18,6 +18,9 @@ model=https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/6b7c523703ae26
 work=$(mktemp -d)
 curl -fL "$model/tokenizer.json" -o "$work/tokenizer.json"
 curl -fL "$model/onnx/text_model_quantized.onnx" -o "$work/text_model_quantized.onnx"
+# Write prototypes only when intentionally changing the vocabulary.
+python scripts/recognition.py "$work"
+# With photo paths, the script verifies the saved vectors before evaluating.
 python scripts/recognition.py "$work" /path/to/photo.jpg
 npm test
 ```

@@ -1,36 +1,37 @@
-# Test notes
+# Verification record
 
-December 18, 2026. Apple silicon host, Node 24.19, Xcode 27.3 and Java 17. Android APKs use the local development signing key. These are engineering builds.
+December 19, 2026. Apple silicon, Node 24.19, Xcode 27.3, JDK 17. The [real-device instructions](devices.md) include installation, signing checks and the remaining hardware tests.
 
-## Native runs
+## Automated checks
 
-- iPhone 17e simulator, iOS 26.5, 390 × 844 points. Both Debug and Release compiled. The Release simulator app occupied about 162 MiB. Inspected a cold startup recording at 8 fps. XCTest selected an imported market photo, confirmed Tomato, marked tomato and beans on hand, opened toast, followed white beans to the mash, planned lunch and logged it. Screenshots showed bread missing, one eaten entry and a new suggestion. A second run started with local data deletion.
-- Pixel 10 Pro emulator, Android 17 arm64, resized to 360 × 640 dp, font scale 1.45. Debug and minified Release APKs built. Release was about 137 MiB. Disabled Wi-Fi and mobile data, cold launched, declined camera access and imported the same tomato via the system picker. A crash in the first minified build exposed a renamed ONNX TensorInfo class. The module now preserves ONNX classes for JNI. Retest returned Tomato and reached the confirmed result. With the camera still denied, the system settings shortcut opened app permissions and typing cannellini returned White beans.
-- Both OCR engines separated Contains soy and May contain milk on an imported printed fixture. Apple Vision also read 1 cup (30 g), 90 calories, 640 mg sodium, 5 g fiber and 2 g protein. Blurring the fixture led to a clearer-photo prompt on iOS. These checks exercise synthetic text, not curved, reflective packaging.
-- npm test runs the domain logic against Node SQLite, including a duplicate plan conversion, corrections, scaling, label unit errors, unknown values, daylight-saving boundaries, re-opening, rollback and deletion. A full mash serving and a half serving produce different recommendations in the two-item pantry test. Undo returns to the earlier choice.
+Run `npm run verify` and `npm run check:store` from the root. The 13 groups cover the shipped SQLite asset, recipe and substitution links, prompt dimensions, local search, label corrections, avoid terms, nullable amounts, household measures, scaling, duplicate logs, edited dates, local midnight and daylight saving time, initial schema migration, reopen, rollback, deletion and cleanup safeguards. In the tomato and bean pantry case, a half serving and a whole serving produce different next suggestions. Undo restores the earlier one. The store check validates the 34 listing images and rejects incorrect sizes or formats. Review the actual images too.
 
-## Held-out photo check
+## Native checks
 
-Nine separate photographs, resized to width 600 via Unsplash. Compare the raw host cosine ranking below with the rejection logic in [model notes](model.md). Each identifier can be appended to `https://images.unsplash.com/photo-` followed by `?w=600`. The two layout tomatoes are excluded.
+- iPhone 17 Pro and Pro Max simulators on iOS 26.5. Release XCTest passed on both sizes. Starting from an empty diary, import the market tomato through Photos, confirm and save it, mark it available, open toast, check beans, follow the ingredient to warm mash, plan and log lunch. Plan toast for dinner using an explicit serving. Browse Index and avocado measures. Search for “pasta dry”, open the unenriched USDA record, select one cup penne and confirm 95 g before logging. Open nutrient totals. The refreshed release reproduced all 14 iPhone listing images pixel for pixel.
+- The first dinner script attempted to press Add with an empty portion. It stayed disabled as designed. Entering one serving completed the flow. In a separate label run, the picker initially returned the tomato. OCR correctly requested a clearer panel. Selecting the printed test fixture read one cup (30 g), 90 calories, 640 mg sodium, 5 g fiber and 2 g protein. Confirming the label showed 28% DV for sodium. Reopening the editor preserved the values. Earlier Apple Vision and Android ML Kit runs separated Contains soy from May contain milk. Blurry text prompted a retake on iOS.
+- Android 17 arm64 Pixel 10 Pro emulator. Tested with Wi-Fi and mobile data disabled. The minified release imported and confirmed tomato, checked beans, opened the mash and logged the planned lunch. Reinstalled over existing data, selected one cup of avocado cubes and logged 150 g. The final compact rerun at 360 × 640 dp and 145% text size confirmed tomato and followed hummus back to two recipes. The tablet listing previews used display overrides. Previous tests covered a denied camera, cannellini lookup and the settings link. Release minification once broke ONNX JNI lookups. Keep the consumer rules and test the minified binary.
+- The development-key Android APK measured about 141 MiB and passed apksigner and zipalign. The simulator ZIP measured about 90 MiB. The unsigned arm64 iPhone build compiled. These sizes describe local artifacts. Store downloads vary.
+- Earlier development runs compiled Debug on both platforms, inspected an 8 fps launch recording and checked the iPhone 17e simulator. Final captures and the kitchen flow used Release.
 
-| Subject | Photo identifier | Raw top three |
+## Photo regression set
+
+These host checks use photographs separate from the shipped gallery and store pictures. To request an image, append the identifier to `https://images.unsplash.com/photo-`. See [recognition](model.md) for the evaluation command. Two pizza images, avocado, banana, laptop and car were requested at width 600. The remaining pictures came from the larger photo review. The raw top three can include rejection prompts. Pip displays only plausible food candidates after gating.
+
+| Subject | Unsplash identifier | Raw top three |
 | --- | --- | --- |
-| Apples | 1560806887-1e4cd0b6cbd6 | apple, cherries, plum |
-| Avocado | 1523049673857-eb18f1d7b578 | avocado, cucumber, salad |
-| Banana | 1571771894821-ce9b6c11b08e | banana, object, sunflower kernels |
-| Broccoli | 1459411621453-7b03977f4bfc | broccoli, kale, cauliflower |
-| Pizza | 1565299624946-b28f40a0ae38 | pizza, eggplant, pineapple |
-| Pizza | 1513104890138-7c749659a591 | pizza, mixed meal, Parmesan |
-| Tomatoes | 1561136594-7f68413baa99 | tomato, tomato soup, red bell pepper |
+| Avocado | 1523049673857-eb18f1d7b578 | avocado, lime, cucumber |
+| Banana | 1571771894821-ce9b6c11b08e | banana, plantain, lemon |
+| Pizza | 1565299624946-b28f40a0ae38 | pizza, lasagna, soup |
+| Pizza | 1513104890138-7c749659a591 | pizza, naan, quesadilla |
 | Laptop | 1496181133206-80ce9b88a853 | laptop, keyboard, apple |
 | Car | 1492144534655-ae79c964c9d7 | car, empty room, kale |
+| Coffee cups | 1509042239860-f550ce710b93 | coffee, drink, tahini |
+| Bread loaves | 1509440159596-0249088772ff | rye, bread, oats |
+| Books | 1517673132405-a56a62b18caf | book, keyboard, phone |
+| Houseplant | 1501004318641-b39e6451bec6 | houseplant, leafy plant, arugula |
+| Produce aisle | 1542838132-92c53300491e | tomato, object, sprouts |
 
-All seven food categories appeared first. Neither non-food input produced an accepted food. Two additional controls, a mixed salad and the PyTorch hub dog, matched rejection prompts. The sample is too small for an accuracy claim. One host run measured 7–10 ms per warmed vision call excluding decode, initialization, ranking and UI. Times increased under parallel compiler load. No handset latency was measured.
+The non-food inputs and mixed aisle were rejected. The bread type was too specific to verify. During tuning, the market tomato nearly tied with salsa. The current salsa prompt restored tomato to first place. In the bundled banana photo, plantain ranks ahead of banana. Three pale vine tomatoes nearly tied with cherries and went to manual review. An additional dog and mixed salad were rejected. These are regression examples, with no population accuracy claim. The warmed host vision call took about 7 ms in one run, excluding initialization, decode, ranking and UI. Measure end-to-end latency on the phone.
 
-## Repeat on hardware
-
-1. Install a Release build using `npx expo run:ios --configuration Release --device` or `npx expo run:android --variant release --device`. Enable airplane mode before first launch. Check Reduce Motion, largest text and VoiceOver or TalkBack. Deny camera, type an alias and import a photo. Restore access in Settings and check resume.
-2. Take a tomato photo. Time shutter to suggestions. Confirm or correct it, mark it on hand and open the toast. Check off beans, follow their name and plan the bread-free mash. Log it twice quickly, check one entry, edit and undo. Verify the date and next idea after reopening.
-3. Photograph a real ingredient list and Nutrition Facts separately. Try glare, a clipped line and an unfamiliar dish. Compare each field to the package before confirming. Exercise a possible allergen and a missing portion. Test local deletion and restart.
-
-The physical camera, real package variability, screen-reader navigation and handset performance still need this pass. The simulator and emulator cannot establish them.
+Before release, run the physical checks on real packages, reflective surfaces, mixed dishes and unfamiliar food. Record failures, capture-to-suggestion times, camera resume behavior and assistive technology results separately from simulator observations.

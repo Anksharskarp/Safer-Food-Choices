@@ -1,6 +1,6 @@
 # Catalog and redistribution
 
-The 106 food records come from the [USDA FoodData Central SR Legacy download](https://fdc.nal.usda.gov/download-datasets/), April 2018 edition. The source rows carry FDC publication dates. [USDA data](https://fdc.nal.usda.gov/data-documentation.html) is public domain. Each source panel shows the original description, preparation, FDC ID and date. The 36 recipes and the mark were created for Pip.
+All 7,793 food records come from the [USDA FoodData Central SR Legacy download](https://fdc.nal.usda.gov/download-datasets/), April 2018 edition. The source rows carry FDC publication dates. [USDA data](https://fdc.nal.usda.gov/data-documentation.html) is public domain. Each source panel shows the original description, preparation, FDC ID and date. The 69 recipes and the mark were created for Pip.
 
 Rebuild from the repository root with Python 3.12 and SQLite enabled.
 
@@ -10,10 +10,19 @@ python3 scripts/import.py /tmp/pip-sr.zip
 npm test
 ```
 
-The importer checks the archive hash, requires one source match for each line of scripts/foods.txt and rejects duplicate FDC IDs. It selects energy 1008, protein 1003, fiber 1079 and sodium 1093. Missing amounts are null. Formulas use edible grams. Nutrition labels retain a separate serving basis.
+The importer checks the archive hash, requires one source match for each original line in scripts/foods.txt and rejects duplicate FDC IDs. scripts/additions.txt uses exact FDC IDs. The 230 curated foods comprise 172 ingredients and 58 prepared foods. The remaining 7,563 records keep USDA descriptions as their names. Each extended record uses a stable fdc- prefix plus the source identifier.
+
+## Change a record
+
+1. Find the exact preparation and FDC ID in the pinned archive. Review the full description and edible state before choosing a short display name. Add new curated IDs to scripts/additions.txt using `FDC ID|slug|display name|aliases`. Put ingredients above the meals divider. Preserve published slugs and archived records. If promoting a reference, preserve its old ID or migrate saved references, finds, pantry entries and journal snapshots.
+2. Add an original, usable recipe for each new ingredient. Use gram weights for one serving, an explicit preparation state, short steps and a realistic time. Verify both directions, including substitutions. Check recipe yields and dietary assumptions manually.
+3. Update scripts/recognition.py for foods that cannot be identified visually. Follow the [vector rebuild](model.md) after changing a prompt or its ordering.
+4. Bump the versioned filename and user_version for any new shipped catalog. Update the loader, importer, recognition script and tests together. The asset copy is cached by filename. Test upgrading a populated installation and confirm existing IDs still resolve.
+
+The importer stores 13,897 household measures across 7,383 records. It uses the source amount, modifier and gram weight, excluding missing or nonpositive weights, NLEA descriptions and modifiers longer than 48 characters. A measure can describe more than one item. The listed weight applies to the entire printed amount. The nutrient mapping selects energy 1008, protein 1003, fiber 1079 and sodium 1093. Missing amounts are null. Formulas use edible grams. Nutrition labels retain a separate serving basis.
 
 ## Third-party materials
 
 - [OpenAI CLIP](https://github.com/openai/CLIP) and [Xenova ONNX conversion](https://huggingface.co/Xenova/clip-vit-base-patch32) use MIT licensing. The model license and Microsoft runtime license are in modules/pip-vision. iOS installation extracts the checksum-pinned framework from the official Microsoft.ML.OnnxRuntime 1.22.0 NuGet package. The CocoaPods archive host failed certificate validation during development.
 - [Google ML Kit text recognition](https://developers.google.com/ml-kit/vision/text-recognition/v2/android) uses the bundled Latin artifact under [ML Kit terms](https://developers.google.com/ml-kit/terms). Apple Vision ships with iOS.
-- [DM Sans](https://github.com/google/fonts/tree/main/ofl/dmsans) uses SIL OFL 1.1. [Lucide](https://lucide.dev/license) uses ISC and MIT terms. Package notices ship in node_modules. The initial permission screen uses this [tomato photograph](https://images.unsplash.com/photo-1546094096-0df4bcaaa337?w=1200&q=90) under the [Unsplash license](https://unsplash.com/license). It is never used to generate a prediction.
+- [DM Sans](https://github.com/google/fonts/tree/main/ofl/dmsans) uses SIL OFL 1.1. [Lucide](https://lucide.dev/license) uses ISC and MIT terms. Package notices ship in node_modules. The initial permission screen uses this [tomato photograph](https://images.unsplash.com/photo-1546094096-0df4bcaaa337?w=1200&q=90) under the [Unsplash license](https://unsplash.com/license). It is never used to generate a prediction. The [index photo credits](../assets/foods/README.md) cover the additional illustrations and the market tomato used in the store listing.
