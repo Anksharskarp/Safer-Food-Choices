@@ -8,6 +8,14 @@ export function rank(state: State, day: string, anchor?: string) {
   const used = new Set(ate.flatMap((e) => e.item.ingredients))
   const available = new Set([...pantry, ...(anchor ? [anchor] : [])])
   return recipes
+    .map((r) => {
+      if (!anchor || !r.items.some((i) => i.alternative === anchor)) return r
+      // Show the recipe as it would be cooked with the selected substitute.
+      return {
+        ...r,
+        items: r.items.map((i) => (i.alternative === anchor ? { ...i, id: anchor } : i)),
+      }
+    })
     .filter(
       (r) =>
         (!anchor || r.items.some((i) => i.id === anchor)) &&
@@ -19,7 +27,7 @@ export function rank(state: State, day: string, anchor?: string) {
       const missing = ids.length - have.length
       const repeated = ids.filter((id) => used.has(id)).length
       const fiber = prefs.more.includes('Fiber') ? (asMeal(r.id, r.items).values.fiber ?? 0) : 0
-      const lead = anchor === ids[0] ? 4 : 0
+      const lead = anchor === ids[0] && r.items[0].alternative !== anchor ? 4 : 0
       // A taste of a dish is a weaker reason to skip it than a whole serving.
       const portions = ate
         .filter((e) => e.item.id === r.id)
@@ -31,18 +39,21 @@ export function rank(state: State, day: string, anchor?: string) {
         Math.min(fiber, 15) * 0.6 -
         repeated * (prefs.more.includes('Variety') ? 5 : 2) -
         Math.min(2, portions) * 1.8
-      const reason = have.length
-        ? 'Uses ' +
-          have
-            .slice(0, 2)
-            .map((id) => byId[id].name.toLowerCase())
-            .join(' and ') +
-          '.'
-        : fiber
-          ? 'Includes ' + Math.round(fiber) + ' g of fiber per serving.'
-          : ate.length && !repeated
-            ? 'Something different from your earlier meals.'
-            : 'Ready in ' + r.minutes + ' minutes.'
+      const substitute = r.items.find((i) => i.alternative && i.alternative === anchor)
+      const reason = substitute
+        ? 'Swap in ' + byId[substitute.id].name.toLowerCase() + '.'
+        : have.length
+          ? 'Uses ' +
+            have
+              .slice(0, 2)
+              .map((id) => byId[id].name.toLowerCase())
+              .join(' and ') +
+            '.'
+          : fiber
+            ? 'Includes ' + Math.round(fiber) + ' g of fiber per serving.'
+            : ate.length && !repeated
+              ? 'Something different from your earlier meals.'
+              : 'Ready in ' + r.minutes + ' minutes.'
       return { recipe: r, score, reason }
     })
     .sort((a, b) => b.score - a.score)

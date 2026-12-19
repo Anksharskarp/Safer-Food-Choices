@@ -259,3 +259,21 @@ test('label corrections update linked plans, portions and avoid warnings after r
   assert.equal(itemRisk(state.entries[0].item, ['sesame'])?.possible, true)
   assert.equal(itemRisk(item, ['sesame'])?.possible, false)
 })
+
+test('prepared foods and every supported substitution can lead back to the recipe', () => {
+  for (const recipe of recipes) {
+    for (const ingredient of recipe.items) {
+      for (const id of [ingredient.id, ingredient.alternative]) {
+        if (!id) continue
+        const candidate = rank(initial(), day, id).find((x) => x.recipe.id === recipe.id)
+        assert(candidate, recipe.name + ' / ' + id)
+        assert(candidate.recipe.items.some((i) => i.id === id))
+      }
+    }
+  }
+  const state = initial()
+  state.prefs.avoid = ['sesame']
+  assert(!rank(state, day, 'sesame').some((x) => x.recipe.id === 'pb-toast'))
+  assert(foodRisk('kung-pao', ['peanut'])?.possible)
+  assert(foodRisk('lo-mein', ['soy'])?.possible)
+})

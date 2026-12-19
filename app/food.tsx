@@ -55,7 +55,7 @@ export default function Food() {
             ? 'Check the preparation and portion before logging.'
             : 'Use the typical values only if the preparation matches your meal.'
         : ((ideas[0] &&
-            (ideas[0].recipe.items[0].id === id
+            (ideas[0].recipe.items[0].id === id && ideas[0].recipe.items[0].alternative !== id
               ? ideas[0].recipe.idea
               : 'Try it in ' + ideas[0].recipe.name.toLowerCase() + '.')) ??
           'No matching recipes with your current preferences.')
@@ -93,7 +93,13 @@ export default function Food() {
               title={r.name}
               key={r.id}
               detail={r.minutes + ' min · ' + reason}
-              onPress={() => recipe(r.id)}
+              onPress={() =>
+                recipe(
+                  r.id,
+                  dayKey(),
+                  r.items.map((i) => i.id),
+                )
+              }
             />
           ))}
         </View>
@@ -116,6 +122,9 @@ export default function Food() {
         {!meal && <LinkText title="Log portion" onPress={() => portion(item)} />}
         <LinkText title="Plan for later" onPress={() => portion(item, true)} />
       </View>
+      {meal && ideas.length > 0 && !expanded && (
+        <LinkText title="Find recipes" onPress={() => expand(true)} />
+      )}
       {!meal && !ideas.length && (
         <LinkText title="Review food preferences" onPress={() => router.push('/settings')} />
       )}

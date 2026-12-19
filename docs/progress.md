@@ -42,3 +42,5 @@ The v2 catalog contains 7,793 USDA records, including 172 linked ingredients and
 Search and photo correction now reach all USDA records, with a name-only fallback. The diary restores substitutions, accepts household measures and lets users change the day and meal. Both iPhone test runs logged 95 g from one cup of dry penne. The Android release reached the logged lunch offline. All 11 automated groups passed. Refresh store captures after the layout adjustments.
 
 The cleanup command previews disposable directories and preserves release artifacts, source and dependencies. A temporary Git fixture verifies preview, repeat cleanup and refusal on tracked or linked paths.
+
+All recipe rows, including prepared foods and swaps, now lead back to the dish. Reverse lookup carries the selected substitute into the recipe. Tested every edge and reran the release builds.
