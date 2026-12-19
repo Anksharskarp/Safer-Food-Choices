@@ -8,6 +8,7 @@ Use non-sensitive test meals. No account or server is needed to run the app. The
 | --- | --- |
 | Edit screens with fast refresh | [Development client and Metro](../README.md#first-run) |
 | Verify offline behavior | Release configuration on a simulator, emulator or phone |
+| Try the internal iOS beta | [Install through TestFlight](#testflight) |
 | Install on a registered iPhone | [Individual team signing checks](signing.md) and the iPhone steps below |
 | Prepare a store build | [Distribution checklist](release.md) |
 
@@ -38,6 +39,10 @@ cp android/app/build/outputs/apk/release/app-release.apk dist/Pip-Android-arm64.
 
 If Gradle runs out of memory, add `'-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1536m'` to the Gradle command on a host with sufficient RAM. Consult the [ADB instructions](https://developer.android.com/tools/adb) for USB authorization issues.
 
+## TestFlight
+
+Preserve any important diary entries before replacing a local install. Install Apple’s TestFlight app on the iPhone. Open the invitation for **Pip - Food Identifier** using the invited account, then choose **View in TestFlight → Accept → Install**. If you already accepted, open TestFlight and select Pip. Confirm the version and build against [current status](progress.md), launch offline and run the [hardware checklist](#hardware-acceptance). Report the build number and steps with personal information removed.
+
 ## iPhone
 
 For Pip’s signed build, use **William Zhang (Individual), team `3CWB876YY4`**. Follow [signing and ownership](signing.md) first. That guide covers the personal Apple Account, the exact local setting and verification of both Xcode configurations. Never select the company or the free Personal Team.
@@ -47,7 +52,7 @@ For Pip’s signed build, use **William Zhang (Individual), team `3CWB876YY4`**.
 3. For offline testing, choose Product → Scheme → Edit Scheme → Run → Release. Build and run. Review provisioning requests against the individual team before allowing changes. Verify the signed app using [the certificate and profile checks](signing.md#verify-the-signed-app). See [Apple’s device instructions](https://developer.apple.com/documentation/xcode/running-your-app-in-simulator-or-on-a-device).
 4. Quit and reopen Pip without Metro. Expect Scan. Record the version, build and which checks below passed. Switch the Run configuration back to Debug for development with Metro.
 
-When provided, `dist/Pip-iPhone-Development.ipa` is a private development build for devices included in its provisioning profile. Keep the archive local because the profile identifies registered devices. To reinstall on an authorized device using Apple Configurator, select the connected iPhone and add the IPA as an app. An expired or revoked development profile requires a new build. Development signing can use a wildcard provisioning profile even when the signed application identifier is exact. Check the explicit bundle registration in the intended publisher account before creating the App Store Connect record.
+When provided, `dist/Pip-iPhone-Development.ipa` is a private development build for devices included in its provisioning profile. Keep the archive local because the profile identifies registered devices. To reinstall on an authorized device using Apple Configurator, select the connected iPhone and add the IPA as an app. An expired or revoked development profile requires a new build. Never upload this file to Transporter. See [App Store signing checks](signing.md#check-an-ipa-before-transporter).
 
 For a simulator without signing, extract `dist/Pip-iOS-Simulator-arm64.zip` into a fresh folder and drag Pip.app onto a booted Apple silicon simulator. That app cannot run on an iPhone. From source use `npm run ios` for development. Local dist files are intentionally ignored and must be built or supplied separately on another machine.
 

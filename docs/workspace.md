@@ -36,4 +36,6 @@ The authorized maintainer’s `.env.local` holds `PIP_APPLE_TEAM_ID`. The cleanu
 
 The script keeps installed dependencies, Pods, generated React Native headers and podspecs in ios/build, native source, the ONNX framework, Git metadata, local editor settings, `dist/` and `store/`. Move release archives you need before replacing a local build. Keep raw captures, model downloads, import archives and test logs in a dedicated temporary directory created with `mktemp -d`. Review its contents and discard that directory after verifying the deliverables. Never sweep an entire shared temporary directory, global cache, or ignored tree. A blanket `git clean -fdx` can erase untracked work and credentials.
 
+Keep the [release archive and its crash symbols](release.md#crash-symbols) with the matching build. If you passed a download directory to the symbol script, you can discard its three downloaded tarballs once the archive passes verification. Keep Xcode distribution logs private and remove temporary exports after confirming delivery.
+
 Before a handoff, inspect `git status --short --ignored` and `git diff --cached --check`. Leave other contributors’ files alone. Share the tested commit, environment, device steps and any remaining limitations.
