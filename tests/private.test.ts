@@ -21,8 +21,13 @@ test('private file check uses staged data and reports paths without secret conte
     '.env.production',
     'keystore.properties',
     'Pip.ipa',
+    'Pip-build-prompt.md',
+    'DistributionSummary.plist',
+    'Pip.app.dSYM.zip',
     'service-account.json',
   ]
+  git('check-ignore', 'Pip.xcdistributionlogs/IDEDistribution.standard.logarchive')
+  git('check-ignore', 'Pip.itmsp/metadata.xml')
   for (const name of names) {
     writeFileSync(join(cwd, name), 'fixture')
     git('check-ignore', name)

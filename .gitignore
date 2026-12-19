@@ -12,6 +12,7 @@ modules/*/android/.gradle/
 modules/*/android/.cxx/
 
 # Local configuration and publishing credentials
+/Pip-build-prompt.md
 .env
 .env.*
 !.env.example
@@ -48,6 +49,10 @@ local.properties
 *.dSYM/
 *.xcresult/
 *.xcarchive/
+*.xcdistributionlogs/
+*.itmsp/
+DistributionSummary.plist
+*.dSYM.zip
 *.xcuserstate
 xcuserdata/
 ExportOptions.plist

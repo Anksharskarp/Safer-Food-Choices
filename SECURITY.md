@@ -5,7 +5,7 @@ The repository is public. The bundle ID and Apple team ID are intentional projec
 ## Before committing
 
 1. Keep signing keys in Keychain or the owner’s approved secure storage. Use the ignored `.env.local` for the local team selection. Use placeholders only in `.env.example`. Anything embedded in a released mobile app can be inspected by users.
-2. Use `git status --short` and stage only the intended paths. Avoid force-adding ignored files. Keep signed builds and device profiles out of Git, even when sharing a test release.
+2. Use `git status --short` and stage only the intended paths. Avoid force-adding ignored files. Keep the private project brief, signed builds, device profiles, symbol archives, Transporter packages and Xcode distribution logs out of Git. Export to a private directory such as the ignored `dist/`.
 3. Run these commands from the repository root. Read the staged diff locally. Inspect new binaries and images separately. Never paste raw output containing private values into a pull request.
 
 ```sh
