@@ -9,7 +9,7 @@
     "android": "expo run:android",
     "lint": "eslint app src tests",
     "check": "tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts",
+    "test": "node --import tsx --test tests/*.test.ts",
     "format": "prettier --write app src tests scripts/*.ts",
     "postinstall": "bash scripts/ios-runtime.sh"
   },

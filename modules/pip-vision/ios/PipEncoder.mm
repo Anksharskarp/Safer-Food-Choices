@@ -6,8 +6,9 @@
   if (input.length != 3 * 224 * 224 * sizeof(float)) return nil;
   try {
     static Ort::Env env(ORT_LOGGING_LEVEL_WARNING, "Pip");
-    static Ort::Session session(env, model.fileSystemRepresentation,
-                                Ort::SessionOptions().SetIntraOpNumThreads(2));
+    Ort::SessionOptions options;
+    options.SetIntraOpNumThreads(2);
+    static Ort::Session session(env, model.fileSystemRepresentation, options);
     auto memory = Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault);
     int64_t shape[] = {1, 3, 224, 224};
     auto tensor = Ort::Value::CreateTensor<float>(memory, (float *)input.bytes,

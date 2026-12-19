@@ -16,3 +16,7 @@ CLIP B/32 quantized vision encoder and text prototypes on host ranked tomato fir
 ## Catalog and native integration
 
 Generated 106 foods from the pinned USDA archive. Mapped CLIP to 91 food and 24 rejection prompts. Checked real food and non-food photos on the host. The pale vine shot is ambiguous with cherries. Dark and market tomatoes rank first. CocoaPods installed after switching from the failing runtime CDN to Microsoft's checksum-checked NuGet distribution. Native compilation in progress. Recipes, journal and screens next.
+
+## Kitchen logic
+
+36 recipes link back to every food. Real SQLite tests cover pantry, planning, duplicate log protection, partial values, correction, undo and deletion. Fixed two recipe IDs caught by validation. Five test groups pass. iOS Release linked the native library and copied vision.onnx into the app. Android compilation and screen integration remain.
