@@ -6,8 +6,9 @@ December 19, 2026. Apple silicon, Node 24.19, Xcode 27.3, JDK 17. The [real-devi
 
 | Goal | Command from the repository root |
 | --- | --- |
-| Reproduce CI | `npm ci`, then `npm run verify` and `npm run check:store` |
+| Reproduce CI | `npm run check:private`, `npm ci`, then `npm run verify` and `npm run check:store` |
 | Iterate on food or diary logic | `npm test` or `node --import tsx --test tests/core.test.ts` |
+| Check tracked and staged files | `npm run check:private` before committing. Follow [SECURITY.md](../SECURITY.md). |
 | Verify cleanup on a temporary fixture | `node --import tsx --test tests/cleanup.test.ts` |
 | Check one aspect of the code | `npm run check` for types or `npm run lint` for lint |
 | Review an offline release | Use [device builds](devices.md) and the [hardware checklist](devices.md#hardware-acceptance). |
@@ -16,7 +17,7 @@ The npm checks do not register devices or sign apps. For a signed hardware build
 
 ## Automated checks
 
-Run `npm run verify` and `npm run check:store` from the root. The 13 groups cover the shipped SQLite asset, recipe and substitution links, prompt dimensions, local search, label corrections, avoid terms, nullable amounts, household measures, scaling, duplicate logs, edited dates, local midnight and daylight saving time, initial schema migration, reopen, rollback, deletion and cleanup safeguards. In the tomato and bean pantry case, a half serving and a whole serving produce different next suggestions. Undo restores the earlier one. The store check validates the 34 listing images and rejects incorrect sizes or formats. Review the actual images too.
+Run `npm run verify` and `npm run check:store` from the root. The 14 groups cover the shipped SQLite asset, recipe and substitution links, prompt dimensions, local search, label corrections, avoid terms, nullable amounts, household measures, scaling, duplicate logs, edited dates, local midnight and daylight saving time, initial schema migration, reopen, rollback, deletion and cleanup safeguards. In the tomato and bean pantry case, a half serving and a whole serving produce different next suggestions. Undo restores the earlier one. The store check validates the 34 listing images and rejects incorrect sizes or formats. Review the actual images too.
 
 ## Native checks
 

@@ -14,7 +14,8 @@
     "postinstall": "bash scripts/ios-runtime.sh",
     "clean": "node scripts/clean.mjs",
     "verify": "npm run check && npm run lint && prettier --check app.config.ts app src tests scripts/*.mjs && npm test",
-    "check:store": "node scripts/check-store.mjs"
+    "check:store": "node scripts/check-store.mjs",
+    "check:private": "node scripts/check-private.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/dm-sans": "0.4.2",

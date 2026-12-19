@@ -27,11 +27,14 @@ npm run format
 npm run verify
 npm run check:store
 git diff --check
+npm run check:private
 git diff --cached --check
 git diff --cached --stat
 ```
 
 Verification runs strict TypeScript, lint, formatting checks and Node tests against the shipped database. The store check validates the committed listing images. Both checks run in [CI](.github/workflows/verify.yml). Native smoke tests remain separate. Record which configurations actually ran, including any failures and untested devices.
+
+Run `npm run check:private` again after the last staging change, before committing. See [private file checks and incident response](SECURITY.md) for what it catches and how to handle a leak. Never attach a real key or a raw scanner report as evidence.
 
 ## Evidence expected in review
 
