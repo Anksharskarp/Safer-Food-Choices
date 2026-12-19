@@ -28,6 +28,12 @@ The second preview should report no matching build products. The script runs wit
 | Xcode Derived Data or simulator storage | In Xcode settings, inspect the Derived Data location and remove only the identified Pip build after closing it. Remove only disposable test simulators through Devices and Simulators. Erasing a simulator also erases its diary. |
 | Test data on a phone | Use Pip’s Settings → Delete local data only on an authorized test profile. This permanently removes personal records on that installation. Library originals stay in Photos. |
 
+## Preserve signing across rebuilds
+
+The authorized maintainer’s `.env.local` holds `PIP_APPLE_TEAM_ID`. The cleanup command leaves it in place. A fresh clone or worktree will not have that file. Simulator contributors can leave the variable unset. For signed Pip builds, follow [the individual membership instructions](signing.md#configure-a-maintainer-checkout) before prebuild and verify both Xcode configurations afterward. Restore the setting from the guide if missing. Never copy another checkout’s credentials or accept a company team as a fallback.
+
+## Files to retain
+
 The script keeps installed dependencies, Pods, generated React Native headers and podspecs in ios/build, native source, the ONNX framework, Git metadata, local editor settings, `dist/` and `store/`. Move release archives you need before replacing a local build. Keep raw captures, model downloads, import archives and test logs in a dedicated temporary directory created with `mktemp -d`. Review its contents and discard that directory after verifying the deliverables. Never sweep an entire shared temporary directory, global cache, or ignored tree. A blanket `git clean -fdx` can erase untracked work and credentials.
 
 Before a handoff, inspect `git status --short --ignored` and `git diff --cached --check`. Leave other contributors’ files alone. Share the tested commit, environment, device steps and any remaining limitations.

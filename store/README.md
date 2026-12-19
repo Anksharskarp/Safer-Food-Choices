@@ -16,6 +16,8 @@ These are native release captures of Pip 1.0.0. Use the numbered files inside ea
 
 ## Submission check
 
+Use the [release checklist](../docs/release.md). Upload iPhone images only to the `app.pip.fieldguide` record for **William Zhang (Individual), team `3CWB876YY4`**. Check the provider before editing the listing. Avoid the company account and the free Personal Team. Verify the Google Play publisher separately with the owner.
+
 Checked December 19, 2026. [Apple screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) require the medium Dynamic Island set. The large set is additional. The current iOS target is iPhone-only. Add the required 13-inch iPad images if iPad support is enabled. Recheck the iPhone Duo requirement for submissions beginning April 2027 with the iOS 27.1 SDK or later.
 
 [Google Play preview asset guidance](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en) calls for two to eight phone screenshots. These phone and optional tablet sets use 9:16 portrait captures. The feature graphic shows the tomato mark, Pip wordmark and market tomatoes. Use that description as alt text. Suggested screenshot descriptions follow.
@@ -33,7 +35,7 @@ Checked December 19, 2026. [Apple screenshot specifications](https://developer.a
 
 ## Recapture
 
-Use fresh, disposable devices and the [release procedure](../docs/devices.md). Choose English (US), portrait and standard text. Avoid lock screens, keyboards, notification banners, developer overlays and private data. The [photographs and sources](../assets/foods/README.md) are included locally.
+Use fresh, disposable devices and the [release build instructions](../docs/devices.md). Choose English (US), portrait and standard text. Avoid lock screens, keyboards, notification banners, developer overlays and private data. The [photographs and sources](../assets/foods/README.md) are included locally.
 
 1. On iOS use iPhone 17 Pro and Pro Max simulators at native resolution on iOS 26.5. Add assets/foods/tomato.jpg to the library using `xcrun simctl addmedia "$UDID" assets/foods/tomato.jpg`. Capture as an XCTest attachment with XCUIScreen.main.screenshot() or use `xcrun simctl io "$UDID" screenshot screen.png`.
 2. On Android use an isolated Android 17 arm64 emulator. These captures used the Pixel 10 Pro emulator with display overrides. The phone used 1080x1920 at density 350. The tablet layouts used 1440x2560 at densities 370 and 270. These are layout previews. Test actual tablets separately. Use `adb -s "$SERIAL" shell wm size 1080x1920` and `adb -s "$SERIAL" shell wm density 350` only on a disposable emulator. Capture with `adb -s "$SERIAL" exec-out screencap -p > screen.png`. Reset both overrides with `wm size reset` and `wm density reset` or close the read-only emulator.
