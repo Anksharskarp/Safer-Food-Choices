@@ -28,8 +28,9 @@ Then run the start command for your platform. Expect Scan to open. Tap Index and
 
 | Task | Start here |
 | --- | --- |
-| Make and review a change | [Contributing](CONTRIBUTING.md) · [Code map](docs/architecture.md) · [Design](docs/design.md) |
+| Make and review a change | [Contributing](CONTRIBUTING.md) · [Protect secrets](SECURITY.md) · [Code map](docs/architecture.md) · [Design](docs/design.md) |
 | Change foods, recipes or scanning | [Data and licenses](docs/data.md) · [Recognition](docs/model.md) · [Nutrition](docs/nutrition.md) |
 | Install and test a build | [Device instructions](docs/devices.md) · [Test evidence](docs/testing.md) |
+| Start a beta | [First TestFlight build](docs/release.md#first-testflight-beta) |
 | Prepare a release | [Current status](docs/progress.md) · [Release checklist](docs/release.md) · [Store images](store/README.md) |
 | Rebuild or reclaim disk space | [Workspace cleanup](docs/workspace.md) |
