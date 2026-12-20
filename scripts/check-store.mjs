@@ -37,8 +37,8 @@ function inspect(file, width, height, alpha = false, limit = 8000000) {
   seen.add(hash)
 }
 for (const [folder, w, h, count] of [
-  ['app-store/en-US/iphone-medium', 1206, 2622, 7],
-  ['app-store/en-US/iphone-large', 1320, 2868, 7],
+  ['app-store/en-US/iphone-medium', 1206, 2622, 8],
+  ['app-store/en-US/iphone-large', 1320, 2868, 8],
   ['google-play/en-US/phone', 1080, 1920, 8],
   ['google-play/en-US/tablet7', 1440, 2560, 5],
   ['google-play/en-US/tablet10', 1440, 2560, 5],
