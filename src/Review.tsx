@@ -183,7 +183,9 @@ export function Review() {
       )}
       {error && <T>Photo recognition is unavailable. Type a name below.</T>}
       <Field
-        value={query}
+        autoCorrect={false}
+        autoCapitalize="none"
+        spellCheck={false}
         autoFocus={!uri}
         maxLength={150}
         accessibilityLabel="Type a food name"

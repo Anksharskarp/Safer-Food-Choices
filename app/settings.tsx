@@ -9,8 +9,7 @@ export default function Settings() {
   const [words, type] = useState(prefs.avoid.join(', '))
   return (
     <Page title="Settings">
-      <T kind="title">Make Pip yours</T>
-      <T>Both choices are optional and stay on this device.</T>
+      <T kind="title">Preferences</T>
       <Row
         title="Foods to avoid"
         detail={prefs.avoid.join(', ') || 'Add ingredients or allergens'}
@@ -19,8 +18,7 @@ export default function Settings() {
       {editing === 'avoid' && (
         <>
           <T>
-            Separate names with commas. Pip checks common names and some related terms. Always check
-            the package or ask the cook.
+            Separate with commas. Matches can miss ingredients. Check the package or ask the cook.
           </T>
           <Field
             accessibilityLabel="Foods to avoid"
@@ -31,7 +29,7 @@ export default function Settings() {
           />
           <View style={u.wrap}>
             <LinkText
-              title="Save choices"
+              title="Save"
               onPress={() => {
                 update((s) => {
                   s.prefs.avoid = words
@@ -43,7 +41,7 @@ export default function Settings() {
               }}
             />
             <LinkText
-              title="Skip"
+              title="Cancel"
               onPress={() => {
                 type(prefs.avoid.join(', '))
                 set('')
@@ -53,13 +51,13 @@ export default function Settings() {
         </>
       )}
       <Row
-        title="What I want more of"
-        detail={prefs.more.join(', ') || 'Choose a focus for recipes'}
+        title="Recipe priorities"
+        detail={prefs.more.join(', ') || 'No preference'}
         onPress={() => set('more')}
       />
       {editing === 'more' && (
         <View style={u.wrap}>
-          {['Fiber', 'Variety'].map((m) => (
+          {['Fiber', 'Protein', 'Variety'].map((m) => (
             <LinkText
               key={m}
               active={prefs.more.includes(m)}
@@ -74,11 +72,28 @@ export default function Settings() {
           <LinkText title="Done" onPress={() => set('')} />
         </View>
       )}
+      <Row
+        title="Nutrition & sources"
+        onPress={() => set(editing === 'sources' ? '' : 'sources')}
+      />
+      {editing === 'sources' && (
+        <>
+          <T>
+            Food values come from USDA FoodData Central (SR Legacy). Recipes use ingredient weights.
+            Labels use the serving you confirmed.
+          </T>
+          <T>
+            Pip scores three checks for the amount shown. One point each for fiber at 20% Daily
+            Value or more, sodium at 5% or less and saturated fat at 5% or less.
+          </T>
+          <T>
+            FDA Daily Values are general references. This score leaves out sugars, other nutrients
+            and individual needs. Check ingredients separately.
+          </T>
+        </>
+      )}
       <Section>On this device</Section>
-      <T>
-        Photos are temporary. Your confirmed finds, reviewed label data, pantry and diary stay here.
-        Pip never uploads them.
-      </T>
+      <T>Photos are temporary. Pip keeps your diary and preferences on this device.</T>
       <LinkText
         title="Delete local data"
         onPress={() =>

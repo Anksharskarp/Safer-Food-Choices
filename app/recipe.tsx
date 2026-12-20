@@ -1,20 +1,11 @@
+import { NutritionPanel } from '../src/NutritionPanel'
 import { scaleStep } from '../src/recipes'
 import { useState } from 'react'
 import { View } from 'react-native'
 import { useLocalSearchParams } from 'expo-router'
 import { Plus, Minus, Bookmark, Check, ChevronRight, Circle } from 'lucide-react-native'
 import { byId, byRecipe, asMeal, showNum } from '../src/catalog'
-import {
-  Page,
-  T,
-  Button,
-  LinkText,
-  IconButton,
-  Section,
-  styles as u,
-  Tap,
-  Amounts,
-} from '../src/ui'
+import { Page, T, Button, LinkText, IconButton, Section, styles as u, Tap } from '../src/ui'
 import { useDiary, flag, detail, portion, toggle } from '../src/store'
 import { foodRisk } from '../src/labels'
 import { color as c, space as s } from '../src/tokens'
@@ -34,7 +25,6 @@ export default function Recipe() {
         .map((i) => i.id) ?? []
     )
   })
-  const [nutrition, setNutrition] = useState(false)
   const { pantry, prefs, saved } = useDiary()
   if (!r)
     return (
@@ -92,12 +82,12 @@ export default function Recipe() {
       </View>
       <T kind="label" tone="leaf">
         {!missing.length
-          ? 'Everything is on hand.'
+          ? 'All on hand'
           : missing.length === 1
-            ? 'You’re missing one ingredient.'
-            : 'You’re missing ' + missing.length + ' ingredients.'}
+            ? '1 missing'
+            : missing.length + ' missing'}
       </T>
-      <T tone="muted">Check off what you have. Tap a name for more recipes.</T>
+
       <View>
         {items.map((i, index) => {
           const has = pantry.includes(i.id)
@@ -139,6 +129,7 @@ export default function Recipe() {
           )
         })}
       </View>
+      <NutritionPanel basis="1 serving" values={meal.values} />
       <Section>Method</Section>
       {items.some((i) => /cooked|boiled|roasted|drained solids/i.test(byId[i.id].description)) && (
         <T tone="muted">
@@ -164,13 +155,6 @@ export default function Recipe() {
           <T style={u.fill}>{scaleStep(step, count)}</T>
         </View>
       ))}
-      <LinkText title="Nutrients per serving" onPress={() => setNutrition(!nutrition)} />
-      {nutrition && (
-        <>
-          <Amounts values={meal.values} />
-          <T>Estimated from USDA ingredient weights. Tap an ingredient for its source.</T>
-        </>
-      )}
       <LinkText title="Log a serving" onPress={() => portion(meal, false, 1, day)} />
     </Page>
   )

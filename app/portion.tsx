@@ -1,9 +1,10 @@
+import { NutritionPanel } from '../src/NutritionPanel'
 import { useState, useRef } from 'react'
 import { View } from 'react-native'
 import { useLocalSearchParams } from 'expo-router'
 import { getDraft, type Draft, put, home, useDiary } from '../src/store'
 import { shiftDay, type Meal } from '../src/journal'
-import { Page, T, Button, Field, LinkText, styles as u, IconButton, Amounts } from '../src/ui'
+import { Page, T, Button, Field, LinkText, styles as u, IconButton } from '../src/ui'
 import { itemRisk } from '../src/labels'
 import { foodFor, portionAmount, showNum, type Measure } from '../src/catalog'
 import { totals } from '../src/journal'
@@ -96,9 +97,7 @@ function PortionForm({ entry, action }: Draft) {
       )}
       {!!record?.portions.length && (
         <LinkText
-          title={
-            selecting ? 'Close measures' : measure ? 'Change measure' : 'Choose a household measure'
-          }
+          title={selecting ? 'Close measures' : measure ? 'Change measure' : 'Household measures'}
           onPress={() => select(!selecting)}
         />
       )}
@@ -116,11 +115,7 @@ function PortionForm({ entry, action }: Draft) {
         </View>
       )}
       <T kind="label">
-        {measure
-          ? 'Number of portions · ' + measure.name
-          : grams
-            ? 'Portion in grams'
-            : 'Number of servings'}
+        {measure ? 'Portions · ' + measure.name : grams ? 'Portion in grams' : 'Servings'}
       </T>
       {entry.item.label && <T>One serving · {entry.item.label.serving}</T>}
       <Field
@@ -133,9 +128,12 @@ function PortionForm({ entry, action }: Draft) {
       {!!amount && value === null && (
         <T tone="alert">Enter a positive decimal below 100,000 {grams ? 'grams' : 'servings'}.</T>
       )}
-      {value !== null && measure && <T>{showNum(value)} g in total</T>}
-      {value !== null && (
-        <Amounts values={totals([{ ...entry, planned: false, amount: value }]).values} />
+
+      {value !== null && Object.keys(entry.item.values).length > 0 && (
+        <NutritionPanel
+          basis={showNum(value) + (grams ? ' g' : value === 1 ? ' serving' : ' servings')}
+          values={totals([{ ...entry, planned: false, amount: value }]).values}
+        />
       )}
       <LinkText
         title={
@@ -147,7 +145,7 @@ function PortionForm({ entry, action }: Draft) {
         }
         onPress={() => save(null)}
       />
-      <T tone="muted">Without an amount, nutrient totals will be partial.</T>
+      {value == null && <T tone="muted">No amount means partial totals.</T>}
     </Page>
   )
 }

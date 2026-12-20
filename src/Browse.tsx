@@ -1,3 +1,4 @@
+import { MacroStrip } from './NutritionPanel'
 import { useEffect, useState } from 'react'
 import { AppState, View, ScrollView, Image } from 'react-native'
 import { router } from 'expo-router'
@@ -14,7 +15,7 @@ import { T, Row, Tap, LinkText, Field, Section, IconButton, styles as u } from '
 import { color as c, space as s } from './tokens'
 import { byId, byRecipe, foodFor, asMeal, matches, showNum, type Item } from './catalog'
 import { recipes } from './recipes'
-import { dayKey, shiftDay, type Entry } from './journal'
+import { dayKey, shiftDay, totals, type Entry } from './journal'
 import { rank } from './rank'
 
 import { FoodResults } from './FoodResults'
@@ -68,7 +69,9 @@ export function Guide({ choose }: { choose?: (item: Item) => void }) {
       <Field
         placeholder="Search foods and recipes"
         accessibilityLabel="Search index"
-        value={query}
+        autoCorrect={false}
+        autoCapitalize="none"
+        spellCheck={false}
         onChangeText={setQuery}
         clearButtonMode="while-editing"
         maxLength={150}
@@ -111,11 +114,7 @@ export function Guide({ choose }: { choose?: (item: Item) => void }) {
           <FoodResults key={mode + query} query={query} ids={ids} select={select} />
         )}
         {mode === 'Recipes' && (
-          <LinkText
-            title="Can make with what I have"
-            active={ready}
-            onPress={() => setReady(!ready)}
-          />
+          <LinkText title="On hand only" active={ready} onPress={() => setReady(!ready)} />
         )}
         {mode === 'Foods' && !!list.length && <Section>Recipes</Section>}
         {list.map((r) => (
@@ -130,14 +129,14 @@ export function Guide({ choose }: { choose?: (item: Item) => void }) {
           <View style={u.body}>
             <T tone="muted">
               {mode === 'Recipes' && ready
-                ? 'No matches. Mark ingredients on hand or turn off the filter.'
+                ? 'No recipes with these ingredients.'
                 : query
-                  ? 'No matches here. Try another name or section.'
+                  ? 'No matches here.'
                   : mode === 'On hand'
                     ? 'Mark a food “On hand” to see it here.'
                     : mode === 'Saved'
-                      ? 'Save a food or recipe to return to it here.'
-                      : 'Your confirmed finds will appear here.'}
+                      ? 'No saved foods or recipes.'
+                      : 'No confirmed finds.'}
             </T>
           </View>
         )}
@@ -248,6 +247,7 @@ export function Today({ requested, nonce }: { requested?: string; nonce?: string
   }, [today, day, nonce])
   const entries = state.entries.filter((e) => e.day === day)
   const eaten = entries.filter((e) => !e.planned)
+  const total = totals(eaten)
   const plans = entries.filter((e) => e.planned)
   const ideas = rank(state, day)
   const idea = ideas[swap % ideas.length]
@@ -281,6 +281,14 @@ export function Today({ requested, nonce }: { requested?: string; nonce?: string
         />
       </View>
       <Section>What I ate</Section>
+      {!!eaten.length && (
+        <View>
+          <MacroStrip {...total} />
+          {total.partial.size > 0 && (
+            <T tone="muted">* Partial totals · missing amounts or values</T>
+          )}
+        </View>
+      )}
       {!eaten.length && <T tone="muted">No meals logged yet.</T>}
       {eaten.map((e) => (
         <Line key={e.id} entry={e} />

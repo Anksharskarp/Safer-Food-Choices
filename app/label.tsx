@@ -31,7 +31,10 @@ export default function LabelReview() {
   const valid = Object.values(amounts).every(
     (v) => !v || (/^\d*\.?\d+$/.test(v) && Number.isFinite(Number(v))),
   )
-  const ready = name.trim() && label.serving.trim() && valid && verified && !busy
+  const [factsSeen, seeFacts] = useState(!!saved?.label)
+  const hasValues = Object.values(amounts).some(Boolean)
+  const mustReview = hasValues && !factsSeen && panel !== 'Nutrition Facts'
+  const ready = name.trim() && label.serving.trim() && valid && verified && !busy && !mustReview
   useEffect(() => {
     if (!shot) return
     let live = true
@@ -83,6 +86,7 @@ export default function LabelReview() {
   function submitPhoto(p: Shot) {
     setBusy(true)
     verify(false)
+    seeFacts(false)
     setShot(p)
   }
   async function add(camera: boolean) {
@@ -140,10 +144,7 @@ export default function LabelReview() {
       footer={<Button title="Confirm label" disabled={!ready} onPress={confirm} />}
     >
       {saved && (
-        <T tone="muted">
-          Corrections also update diary entries for this label. Check their portions if the serving
-          size changed.
-        </T>
+        <T tone="muted">Edits update past entries. Recheck portions if the serving changed.</T>
       )}
       <Field
         value={name}
@@ -161,9 +162,7 @@ export default function LabelReview() {
       </View>
       {busy && <ActivityIndicator />}
       {current && <CropPhoto shot={current} onSave={submitPhoto} />}
-      {failure && (
-        <T tone="alert">The text is unclear. Try a closer, brighter photo of the full panel.</T>
-      )}
+      {failure && <T tone="alert">Unclear text. Retake the full panel.</T>}
       {panel === 'Ingredients' ? (
         <>
           {(['ingredients', 'contains', 'may'] as const).map((k, i) => (
@@ -183,14 +182,14 @@ export default function LabelReview() {
           {!!label.ingredients.trim() && (
             <LinkText
               active={label.complete}
-              title="I checked the full ingredient list"
+              title="Full list checked"
               onPress={() => change('complete', !label.complete)}
             />
           )}
         </>
       ) : (
         <>
-          <T>Check the printed units. Leave unreadable values blank.</T>
+          <T>Use printed units. Leave unknowns blank.</T>
           {nutrients.map((k) => (
             <View key={k} style={u.row}>
               <T style={u.fill}>{labels[k]}</T>
@@ -215,30 +214,38 @@ export default function LabelReview() {
           package for {hit.term}.
         </T>
       )}
-      {!label.complete && (
-        <T tone="alert">
-          The ingredient list is incomplete. If text is cut off, take a clearer photo.
-        </T>
-      )}
+      {!label.complete && <T tone="alert">Incomplete ingredients. Check the package.</T>}
       <View style={u.wrap}>
-        <LinkText icon={Camera} title="Photograph panel" onPress={() => add(true)} />
-        <LinkText icon={Images} title="Import panel" onPress={() => add(false)} />
+        <LinkText icon={Camera} title="Take photo" onPress={() => add(true)} />
+        <LinkText icon={Images} title="Import" onPress={() => add(false)} />
       </View>
-      <Section>Serving size & units</Section>
+      <Section>Serving size</Section>
       <Field
         value={label.serving}
         accessibilityLabel="Serving size and units"
         placeholder="As printed, e.g. 1 cup (240 ml)"
         onChangeText={(v) => change('serving', v)}
       />
-      <T>{nutrients.map((k) => labels[k] + ' ' + (amounts[k] || 'unknown')).join(' · ')}</T>
-      <LinkText
-        active={verified}
-        title="I checked the serving, units and values"
-        onPress={() => verify(!verified)}
-      />
+      {panel === 'Ingredients' && (
+        <LinkText
+          title={
+            Object.values(amounts).some(Boolean) ? 'Review nutrition facts' : 'Add nutrition facts'
+          }
+          onPress={() => setPanel('Nutrition Facts')}
+        />
+      )}
+      {!mustReview && (
+        <LinkText
+          active={verified}
+          title="Serving and values checked"
+          onPress={() => {
+            verify(!verified)
+            if (panel === 'Nutrition Facts') seeFacts(true)
+          }}
+        />
+      )}
       {(!name.trim() || !label.serving.trim()) && (
-        <T tone="muted">Enter the product name and printed serving size to continue.</T>
+        <T tone="muted">Name and serving size required.</T>
       )}
     </Page>
   )

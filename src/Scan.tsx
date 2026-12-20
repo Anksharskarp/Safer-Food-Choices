@@ -12,7 +12,15 @@ import {
 } from 'react-native'
 import { CameraView, useCameraPermissions } from 'expo-camera'
 import { router, useIsFocused, useFocusEffect } from 'expo-router'
-import { Camera, Images, Search, Settings2, ScanLine } from 'lucide-react-native'
+import {
+  Camera,
+  Images,
+  Search,
+  Settings2,
+  ScanLine,
+  Flashlight,
+  FlashlightOff,
+} from 'lucide-react-native'
 import { T, Tap, IconButton, styles as u } from './ui'
 import { color as c, size, space as s, radius } from './tokens'
 import { choosePhoto, prepare, review, cleanup } from './photos'
@@ -24,7 +32,7 @@ export function Scan({ visible }: { visible: boolean }) {
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [focus, showFocus] = useState<{ x: number; y: number }>()
+  const [torch, setTorch] = useState(false)
   const camera = useRef<CameraView>(null)
   const focused = useIsFocused()
   const { fontScale, height } = useWindowDimensions()
@@ -42,13 +50,13 @@ export function Scan({ visible }: { visible: boolean }) {
     })
     return () => sub.remove()
   }, [refresh])
-  useEffect(() => () => setReady(false), [live])
-  useEffect(() => {
-    if (focus) {
-      const t = setTimeout(() => showFocus(undefined), 700)
-      return () => clearTimeout(t)
-    }
-  }, [focus])
+  useEffect(
+    () => () => {
+      setReady(false)
+      setTorch(false)
+    },
+    [live],
+  )
   async function take(importing = false) {
     if (busy) return
     if (!importing && !granted) {
@@ -87,7 +95,16 @@ export function Scan({ visible }: { visible: boolean }) {
           <Image source={require('../assets/mark.png')} style={st.logo} />
           <T kind="section">Pip</T>
         </View>
-        <IconButton icon={Settings2} label="Settings" onPress={() => router.push('/settings')} />
+        <View style={u.row}>
+          {live && ready && (
+            <IconButton
+              icon={torch ? FlashlightOff : Flashlight}
+              label={torch ? 'Turn light off' : 'Turn light on'}
+              onPress={() => setTorch(!torch)}
+            />
+          )}
+          <IconButton icon={Settings2} label="Settings" onPress={() => router.push('/settings')} />
+        </View>
       </View>
       <View style={[u.fill, { backgroundColor: c.dark }]}>
         {live ? (
@@ -95,6 +112,7 @@ export function Scan({ visible }: { visible: boolean }) {
             ref={camera}
             style={StyleSheet.absoluteFill}
             facing="back"
+            enableTorch={torch}
             mode="picture"
             onCameraReady={() => setReady(true)}
             onMountError={() => setFailed(true)}
@@ -105,17 +123,6 @@ export function Scan({ visible }: { visible: boolean }) {
         {live && !ready && (
           <View style={[StyleSheet.absoluteFill, u.center]}>
             <ActivityIndicator color={c.paper} />
-          </View>
-        )}
-        {live && ready && (
-          <View
-            accessible={false}
-            style={StyleSheet.absoluteFill}
-            onTouchEnd={(e) =>
-              showFocus({ x: e.nativeEvent.locationX, y: e.nativeEvent.locationY })
-            }
-          >
-            {focus && <View style={[st.focus, { left: focus.x - 28, top: focus.y - 28 }]} />}
           </View>
         )}
         {(!granted || failed) && (
@@ -212,13 +219,4 @@ const st = StyleSheet.create({
     borderColor: c.tomato,
   },
   shutter: { width: 70, height: 70, borderRadius: radius.round, backgroundColor: c.tomato },
-  focus: {
-    position: 'absolute',
-    width: size.focus,
-    height: size.focus,
-    borderRadius: radius.round,
-    borderColor: c.paper,
-    borderWidth: 2,
-    backgroundColor: 'transparent',
-  },
 })

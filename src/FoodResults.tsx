@@ -19,7 +19,9 @@ export function FoodResults({
   query,
   ids,
   select,
+  compareWith,
 }: {
+  compareWith?: string
   query: string
   ids?: string[]
   select: (item: Item) => void
@@ -29,12 +31,15 @@ export function FoodResults({
   const list = useMemo(() => {
     if (ids)
       return ids.map(foodFor).filter((f): f is Food => !!f && matches(query, f.name, f.aliases))
-    const result = search(query)
+    const result = search(query).filter((f) => f.id !== compareWith)
     if (!query.trim())
       result.sort((a, b) => Number(!!photographs[b.id]) - Number(!!photographs[a.id]))
     return result
-  }, [ids, query])
-  const other = useMemo(() => (ids ? [] : references(query, limit + 1)), [query, ids, limit])
+  }, [ids, query, compareWith])
+  const other = useMemo(
+    () => (ids ? [] : references(query, limit + 2).filter((f) => f.id !== compareWith)),
+    [query, ids, limit, compareWith],
+  )
   function row(f: Food) {
     return (
       <Row
@@ -69,15 +74,13 @@ export function FoodResults({
       )}
       {!ids && !!name && (
         <>
-          {!list.length && !other.length && (
-            <T tone="muted">
-              No matching food. Try another spelling or keep the name without nutrients.
-            </T>
+          {!list.length && !other.length && <T tone="muted">No matching food.</T>}
+          {!compareWith && (
+            <LinkText
+              title={'Use name only · “' + name + '”'}
+              onPress={() => select(namedItem('custom-' + uid(), name))}
+            />
           )}
-          <LinkText
-            title={'Use “' + name + '” without nutrients'}
-            onPress={() => select(namedItem('custom-' + uid(), name))}
-          />
         </>
       )}
     </View>
