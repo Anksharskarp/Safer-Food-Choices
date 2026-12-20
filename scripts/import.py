@@ -65,7 +65,8 @@ for r in rows('food_portion'):
     if portion not in choices:
         choices.append(portion)
 
-keys = {'1008': 'kcal', '1003': 'protein', '1079': 'fiber', '1093': 'sodium'}
+keys = {'1008': 'kcal', '1003': 'protein', '1079': 'fiber', '1093': 'sodium',
+        '1005': 'carbs', '1004': 'fat', '1258': 'saturated', '2000': 'sugars'}
 for r in rows('food_nutrient'):
     if r['nutrient_id'] in keys and r['amount']:
         value = float(r['amount'])
@@ -77,20 +78,21 @@ for r in rows('food_nutrient'):
 
 db = sqlite3.connect(':memory:')
 db.executescript("""
-PRAGMA user_version = 2;
+PRAGMA user_version = 3;
 CREATE TABLE food (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, fdc INTEGER UNIQUE NOT NULL,
   description TEXT NOT NULL, date TEXT NOT NULL, aliases TEXT NOT NULL,
   kind TEXT NOT NULL, portions TEXT NOT NULL,
-  kcal REAL, protein REAL, fiber REAL, sodium REAL
+  kcal REAL, protein REAL, fiber REAL, sodium REAL,
+  carbs REAL, fat REAL, saturated REAL, sugars REAL
 );
 """)
 for food in catalog.values():
     amounts = food.pop('values')
     food['portions'] = json.dumps(food['portions'], separators=(',', ':'))
-    db.execute('INSERT INTO food VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+    db.execute('INSERT INTO food VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                (*food.values(), *(amounts.get(k) for k in keys.values())))
 db.execute('CREATE INDEX kind ON food(kind)')
 db.commit()
 print(db.execute('SELECT kind,count(*) FROM food GROUP BY kind').fetchall())
-Path('data/foods-v2.db').write_bytes(db.serialize())
+Path('data/foods-v3.db').write_bytes(db.serialize())

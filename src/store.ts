@@ -28,6 +28,7 @@ function sync(next: State) {
   state = next
   subs.forEach((f) => f())
 }
+export const upgradeCatalog = () => sync(db.upgradeCatalog())
 export const update = (fn: (s: State) => void) => sync(db.update(fn))
 export const put = (...args: Parameters<typeof db.put>) => sync(db.put(...args))
 export const undo = (id: string) => sync(db.undo(id))

@@ -1,3 +1,4 @@
+import { addMacros } from './nutrition'
 import { nutrients, type Item, type Values } from './catalog'
 
 export function dayKey(d = new Date()) {
@@ -26,6 +27,7 @@ export type Entry = {
 export type Prefs = { avoid: string[]; more: string[] }
 export type Observation = { item: Item; suggested: string[]; source: 'photo' | 'typed' | 'label' }
 export type State = {
+  catalogVersion?: number
   entries: Entry[]
   saved: string[]
   pantry: string[]
@@ -129,10 +131,19 @@ export function journal(db: DB) {
       } else s.entries = s.entries.filter((e) => e.id !== id)
     })
   }
+  function upgradeCatalog() {
+    const state = read()
+    if ((state.catalogVersion ?? 0) >= 3) return state
+    return update((s) => {
+      for (const { item } of s.entries) addMacros(item)
+      for (const { item } of s.finds) addMacros(item)
+      s.catalogVersion = 3
+    })
+  }
   function clear() {
     const state = update((s) => Object.assign(s, initial()))
     db.execSync('VACUUM; PRAGMA wal_checkpoint(TRUNCATE);')
     return state
   }
-  return { read, put, undo, update, clear }
+  return { read, put, undo, update, clear, upgradeCatalog }
 }

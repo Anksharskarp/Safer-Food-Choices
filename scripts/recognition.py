@@ -7,7 +7,7 @@ from PIL import Image, ImageOps
 from tokenizers import Tokenizer
 
 folder = Path(sys.argv[1])
-db = sqlite3.connect('file:data/foods-v2.db?mode=ro', uri=True)
+db = sqlite3.connect('file:data/foods-v3.db?mode=ro', uri=True)
 db.row_factory = sqlite3.Row
 foods = db.execute("SELECT id, name FROM food WHERE kind!='reference' ORDER BY rowid")
 skip = 'white-rice lemon lime oil flour vinegar black-pepper paprika cumin honey maple cocoa cinnamon butter milk tamari mayo mustard miso lox'.split()

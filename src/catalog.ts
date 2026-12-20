@@ -1,6 +1,15 @@
 import { recipes, type Ingredient } from './recipes'
 
-export const nutrients = ['kcal', 'protein', 'fiber', 'sodium'] as const
+export const nutrients = [
+  'kcal',
+  'protein',
+  'carbs',
+  'fat',
+  'fiber',
+  'saturated',
+  'sugars',
+  'sodium',
+] as const
 export type Values = Partial<Record<(typeof nutrients)[number], number>>
 export interface Label {
   ingredients: string
@@ -35,6 +44,7 @@ export type RecordRow = Omit<Food, 'values' | 'portions'> & { portions: string }
     number | null
   >
 export const foods: Food[] = []
+const searchIndex: { food: Food; name: string; terms: string }[] = []
 export const byId: Record<string, Food> = Object.create(null)
 type Query = (sql: string, ...params: string[]) => RecordRow[]
 let read: Query | undefined
@@ -42,7 +52,15 @@ export function loadCatalog(rows: RecordRow[], query?: Query) {
   read = query
   if (foods.length) return
   if (!rows.length) throw Error('Empty field guide')
-  for (const row of rows) foods.push(register(row))
+  for (const row of rows) {
+    const food = register(row)
+    foods.push(food)
+    searchIndex.push({
+      food,
+      name: clean(food.name),
+      terms: clean([food.name, food.aliases, food.id, food.fdc].join(' ')),
+    })
+  }
 }
 function register(row: RecordRow) {
   if (byId[row.id]) return byId[row.id]
@@ -125,25 +143,34 @@ export const clean = (s: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
+function wordMatch(query: string, haystack: string) {
+  return (
+    !query ||
+    query
+      .split(' ')
+      .every(
+        (word) =>
+          haystack.includes(word) ||
+          (word.length > 3 &&
+            haystack.includes(word.replace(/ies$/, 'y').replace(/oes$/, 'o').replace(/s$/, ''))),
+      )
+  )
+}
 export function matches(q: string, ...text: string[]) {
-  const haystack = clean(text.join(' '))
-  if (q.trim() && !clean(q)) return false
-  return clean(q)
-    .split(' ')
-    .every(
-      (word) =>
-        haystack.includes(word) ||
-        (word.length > 3 &&
-          haystack.includes(word.replace(/ies$/, 'y').replace(/oes$/, 'o').replace(/s$/, ''))),
-    )
+  if (!q.trim()) return true
+  const query = clean(q)
+  return !!query && wordMatch(query, clean(text.join(' ')))
 }
 export function search(q: string) {
-  return foods
-    .filter((f) => matches(q, f.name, f.aliases, f.id, String(f.fdc)))
+  const query = clean(q)
+  if (q.trim() && !query) return []
+  return searchIndex
+    .filter((x) => wordMatch(query, x.terms))
     .sort(
       (a, b) =>
-        Number(clean(b.name) === clean(q)) - Number(clean(a.name) === clean(q)) ||
-        a.name.localeCompare(b.name),
+        Number(b.name === query) - Number(a.name === query) ||
+        a.food.name.localeCompare(b.food.name),
     )
+    .map((x) => x.food)
 }
-export const showNum = (n: number) => Number(n.toFixed(2)).toString()
+export const showNum = (n: number) => (Math.round((n + Number.EPSILON * n) * 100) / 100).toString()

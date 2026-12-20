@@ -1,3 +1,4 @@
+import { upgradeCatalog } from '../src/store'
 import { Stack, SplashScreen } from 'expo-router'
 import { useFonts } from 'expo-font'
 import { useEffect, useState } from 'react'
@@ -11,11 +12,12 @@ import { StatusBar } from 'expo-status-bar'
 void SplashScreen.preventAutoHideAsync()
 pruneImages()
 async function openGuide() {
-  const name = 'foods-v2.db'
-  await importDatabaseFromAssetAsync(name, { assetId: require('../data/foods-v2.db') })
+  const name = 'foods-v3.db'
+  await importDatabaseFromAssetAsync(name, { assetId: require('../data/foods-v3.db') })
   const db = await openDatabaseAsync(name)
   const rows = await db.getAllAsync<RecordRow>("SELECT * FROM food WHERE kind!='reference'")
   loadCatalog(rows, (sql, ...params) => db.getAllSync<RecordRow>(sql, ...params))
+  upgradeCatalog()
 }
 export default function Layout() {
   const [guide, setGuide] = useState('loading')

@@ -26,7 +26,11 @@ export function rank(state: State, day: string, anchor?: string) {
       const have = ids.filter((id) => available.has(id))
       const missing = ids.length - have.length
       const repeated = ids.filter((id) => used.has(id)).length
-      const fiber = prefs.more.includes('Fiber') ? (asMeal(r.id, r.items).values.fiber ?? 0) : 0
+      const values = prefs.more.some((v) => v === 'Fiber' || v === 'Protein')
+        ? asMeal(r.id, r.items).values
+        : undefined
+      const fiber = prefs.more.includes('Fiber') ? (values?.fiber ?? 0) : 0
+      const protein = prefs.more.includes('Protein') ? (values?.protein ?? 0) : 0
       const lead = anchor === ids[0] && r.items[0].alternative !== anchor ? 4 : 0
       // A taste of a dish is a weaker reason to skip it than a whole serving.
       const portions = ate
@@ -36,7 +40,8 @@ export function rank(state: State, day: string, anchor?: string) {
         lead +
         have.length * 3 -
         missing +
-        Math.min(fiber, 15) * 0.6 -
+        Math.min(fiber, 15) * 0.6 +
+        Math.min(protein, 30) * 0.3 -
         repeated * (prefs.more.includes('Variety') ? 5 : 2) -
         Math.min(2, portions) * 1.8
       const substitute = r.items.find((i) => i.alternative && i.alternative === anchor)
@@ -49,11 +54,13 @@ export function rank(state: State, day: string, anchor?: string) {
               .map((id) => byId[id].name.toLowerCase())
               .join(' and ') +
             '.'
-          : fiber
-            ? 'Includes ' + Math.round(fiber) + ' g of fiber per serving.'
-            : ate.length && !repeated
-              ? 'Something different from your earlier meals.'
-              : 'Ready in ' + r.minutes + ' minutes.'
+          : protein > 0
+            ? Math.round(protein) + ' g protein per serving.'
+            : fiber
+              ? 'Includes ' + Math.round(fiber) + ' g of fiber per serving.'
+              : ate.length && !repeated
+                ? 'Something different from your earlier meals.'
+                : 'Ready in ' + r.minutes + ' minutes.'
       return { recipe: r, score, reason }
     })
     .sort((a, b) => b.score - a.score)

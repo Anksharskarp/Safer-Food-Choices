@@ -2,6 +2,10 @@ import { type Label, type Item, type Values, foodFor, clean } from './catalog'
 
 const patterns: Record<keyof Values, RegExp> = {
   kcal: /\bcalories\s*:?\s*(\d+(?:\.\d+)?)(?![\d.])(?=\s|$)/i,
+  carbs: /\btotal\s+carb(?:ohydrates?|s)?\.?\s*:?\s*(\d+(?:\.\d+)?)\s*g\b/i,
+  fat: /\btotal\s+fat\s*:?\s*(\d+(?:\.\d+)?)\s*g\b/i,
+  saturated: /\bsat(?:urated|\.)?\s+fat\s*:?\s*(\d+(?:\.\d+)?)\s*g\b/i,
+  sugars: /\btotal\s+sugars?\s*:?\s*(\d+(?:\.\d+)?)\s*g\b/i,
   protein: /\bprotein\s*:?\s*(\d+(?:\.\d+)?)\s*g\b/i,
   fiber: /\bfiber\s*:?\s*(\d+(?:\.\d+)?)\s*g\b/i,
   sodium: /\bsodium\s*:?\s*(\d+(?:\.\d+)?)\s*mg\b/i,
@@ -206,8 +210,7 @@ export function labelIdea(label: Label, avoid: string[]) {
       hit.source +
       '. Check the package or ask the maker.'
     )
-  if (!label.complete)
-    return 'The ingredient list is incomplete. Check the full package before choosing.'
+  if (!label.complete) return 'Ingredients incomplete. Check the package.'
   const sodium = label.values.sodium
   if (sodium != null && sodium >= 460)
     return (
@@ -218,5 +221,5 @@ export function labelIdea(label: Label, avoid: string[]) {
         ? ' Compare serving sizes on the package.'
         : ' Try it with unsalted rice.')
     )
-  return 'Compare the serving size with what you plan to eat.'
+  return 'Per serving · ' + label.serving
 }

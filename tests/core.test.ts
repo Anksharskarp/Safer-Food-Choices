@@ -1,8 +1,11 @@
+import { nutritionScore } from '../src/nutrition'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import {
   loadCatalog,
+  nutrients,
+  showNum,
   type RecordRow,
   foods,
   search,
@@ -31,7 +34,7 @@ import {
 import { identify } from '../src/recognition'
 import vectors from '../data/prototypes.json'
 
-const guide = new DatabaseSync('data/foods-v2.db', { readOnly: true })
+const guide = new DatabaseSync('data/foods-v3.db', { readOnly: true })
 loadCatalog(
   guide.prepare("SELECT * FROM food WHERE kind!='reference'").all() as RecordRow[],
   (sql, ...params) => guide.prepare(sql).all(...params) as RecordRow[],
@@ -192,7 +195,7 @@ test('extended USDA search, local weights, plural and accent lookup', () => {
 
 test('all shipped rows have provenance, valid measures and nullable nutrient data', () => {
   assert.equal(guide.prepare('PRAGMA integrity_check').get()?.integrity_check, 'ok')
-  assert.equal(guide.prepare('PRAGMA user_version').get()?.user_version, 2)
+  assert.equal(guide.prepare('PRAGMA user_version').get()?.user_version, 3)
   let weights = 0
   for (const f of guide.prepare('SELECT * FROM food').iterate() as Iterable<RecordRow>) {
     assert(f.name && f.description && f.date && f.fdc)
@@ -200,7 +203,7 @@ test('all shipped rows have provenance, valid measures and nullable nutrient dat
       assert(p.name && p.grams > 0 && Number.isFinite(p.grams))
       weights++
     }
-    for (const key of ['protein', 'sodium', 'kcal', 'fiber'] as const) {
+    for (const key of nutrients) {
       const v = f[key]
       assert(v == null || (Number.isFinite(v) && v >= 0))
     }
@@ -219,7 +222,7 @@ test('a named meal stays partial through a date and meal change', () => {
   const { entries } = journal(db).read()
   assert.deepEqual(entries, [{ ...entry, meal: 'Dinner', day: tomorrow, amount: 2 }])
   assert.equal(entries[0].item.name, 'A family stew')
-  assert.equal(totals(entries).partial.size, 4)
+  assert.equal(totals(entries).partial.size, nutrients.length)
   assert.deepEqual(totals(entries).values, {})
 })
 
@@ -276,4 +279,109 @@ test('prepared foods and every supported substitution can lead back to the recip
   assert(!rank(state, day, 'sesame').some((x) => x.recipe.id === 'pb-toast'))
   assert(foodRisk('kung-pao', ['peanut'])?.possible)
   assert(foodRisk('lo-mein', ['soy'])?.possible)
+})
+
+test('macros and three FDA-based checks use actual amounts, never missing values', () => {
+  const tomato = asFood('tomato')
+  assert.deepEqual(tomato.values, {
+    kcal: 18,
+    protein: 0.88,
+    fiber: 1.2,
+    carbs: 3.89,
+    fat: 0.2,
+    saturated: 0.028,
+    sodium: 5,
+    sugars: 2.63,
+  })
+  assert.equal(nutritionScore(tomato.values).score, 2)
+  assert.equal(nutritionScore(asFood('white-beans').values).score, 3)
+  assert.equal(nutritionScore({ fiber: 5.6, sodium: 115, saturated: 1 }).score, 3)
+  assert.equal(nutritionScore({ fiber: 5.599, sodium: 115.01, saturated: 1.001 }).score, 0)
+  assert.equal(nutritionScore({ fiber: 10, sodium: 0 }).score, null)
+  assert.equal(nutritionScore({ fiber: NaN, sodium: 0, saturated: 0 }).score, null)
+  const single = { ...lunch, planned: false, item: tomato, amount: 150 }
+  const totalsNow = totals([single, lunch])
+  assert.equal(totalsNow.values.carbs, 5.835)
+  assert.equal(showNum(totalsNow.values.carbs!), '5.84')
+  assert.equal(totalsNow.values.fat, 0.3)
+  assert.equal(totalsNow.partial.size, 0)
+  assert.equal(
+    totals([single, { ...single, item: namedItem('custom-x', 'X') }]).partial.size,
+    nutrients.length,
+  )
+  assert.equal(
+    guide
+      .prepare('SELECT COUNT(*) AS n FROM food WHERE carbs IS NOT NULL AND fat IS NOT NULL')
+      .get()?.n,
+    7793,
+  )
+  assert.equal(
+    guide
+      .prepare(
+        'SELECT COUNT(*) AS n FROM food WHERE fiber IS NOT NULL AND saturated IS NOT NULL AND sodium IS NOT NULL',
+      )
+      .get()?.n,
+    7055,
+  )
+})
+
+test('reviewed servings scale independently of gram weights and keep sugars distinct', () => {
+  const label = parseLabel(
+    'Serving size 1 bar (25 g)\nTotal Fat 5 g\nSaturated Fat 0.5g\nTotal Carbohydrate 13g\nDietary Fiber 3g\nTotal Sugars 7g\nIncludes 4g Added Sugars\nSodium 60 mg',
+  )
+  assert.deepEqual(label.values, {
+    carbs: 13,
+    fat: 5,
+    saturated: 0.5,
+    fiber: 3,
+    sugars: 7,
+    sodium: 60,
+  })
+  assert.deepEqual(
+    parseLabel('Added Sugars 5g Saturated Fat 2mg Total Fat <1g Carbs 20%').values,
+    {},
+  )
+  const entry = {
+    ...lunch,
+    planned: false,
+    item: { ...namedItem('label-one', 'Bar'), label, values: label.values },
+    amount: 2,
+  }
+  const total = totals([entry])
+  assert.equal(total.values.fat, 10)
+  assert.equal(total.values.sugars, 14)
+  assert.equal(total.values.sodium, 120)
+  assert.equal(nutritionScore(total.values).score, 2)
+  assert(total.partial.has('protein'))
+})
+test('upgrade fills only new USDA nutrients and preserves logged swaps, labels and plans', () => {
+  const { j, db } = open()
+  const swapped = asMeal('smash', [
+    { id: 'chickpeas', grams: 160 },
+    { id: 'tomato', grams: 180 },
+  ])
+  const old = { ...swapped, values: { protein: 12 } }
+  j.put({ ...lunch, item: old }, 'add')
+  j.put({ ...lunch, id: '2', item: { ...asFood('fdc-168927'), values: {} }, planned: false }, 'add')
+  const label = {
+    ...namedItem('label-test', 'Test'),
+    label: parseLabel('Sodium 30mg'),
+    values: { sodium: 30 },
+  }
+  j.update((s) => recordFind(s, { item: label, suggested: [], source: 'label' }))
+  const migrated = journal(db).upgradeCatalog()
+  assert.equal(migrated.entries[1].item.values.protein, 12)
+  assert.equal(migrated.entries[1].item.values.carbs, swapped.values.carbs)
+  assert.equal(migrated.entries[1].planned, true)
+  assert.equal(migrated.entries[0].item.values.carbs, asFood('fdc-168927').values.carbs)
+  assert.deepEqual(migrated.finds[0].item, label)
+  assert.deepEqual(journal(db).upgradeCatalog(), migrated)
+})
+test('protein preference favors high protein recipes after exclusions', () => {
+  const s = initial()
+  s.prefs.more = ['Protein']
+  const best = rank(s, day)[0]
+  assert.match(best.reason, /protein/)
+  s.prefs.avoid = [byId[best.recipe.items[0].id].name]
+  assert(!rank(s, day).some((v) => v.recipe.id === best.recipe.id))
 })

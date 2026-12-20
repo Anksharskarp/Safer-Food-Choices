@@ -208,9 +208,11 @@ export function Page({
   title,
   footer,
   top,
+  onBack,
 }: {
   children: ReactNode
   title: string
+  onBack?: () => void
   footer?: ReactNode
   top?: ReactNode
 }) {
@@ -224,7 +226,7 @@ export function Page({
         <IconButton
           icon={ArrowLeft}
           label="Go back"
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+          onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')))}
         />
         <T kind="label" style={styles.fill}>
           {title}
@@ -254,16 +256,28 @@ export function Section({ children }: { children: ReactNode }) {
 export const labels = {
   kcal: 'Calories',
   protein: 'Protein (g)',
+  carbs: 'Carbs (g)',
+  fat: 'Total fat (g)',
+  saturated: 'Saturated fat (g)',
+  sugars: 'Total sugars (g)',
   fiber: 'Fiber (g)',
   sodium: 'Sodium (mg)',
 }
-export function Amounts({ values, partial }: { values: Values; partial?: Set<keyof Values> }) {
+export function Amounts({
+  values,
+  partial,
+  keys = nutrients,
+}: {
+  values: Values
+  partial?: Set<keyof Values>
+  keys?: readonly (keyof Values)[]
+}) {
   return (
     <View>
-      {nutrients.map((k) => (
+      {keys.map((k) => (
         <View key={k} style={[styles.between, styles.rule, styles.item]}>
           <T style={styles.fill}>{labels[k]}</T>
-          <T kind="label">
+          <T kind="label" style={{ flexShrink: 1, textAlign: 'right' }}>
             {values[k] == null
               ? 'Unknown'
               : showNum(values[k]) + (partial?.has(k) ? ' · partial' : '')}

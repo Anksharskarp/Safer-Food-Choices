@@ -4,7 +4,7 @@ All 7,793 food records come from the [USDA FoodData Central SR Legacy download](
 
 ## Rebuild the catalog
 
-Everyday development uses [the committed database](../data/foods-v2.db). Rebuild only when reviewing or changing the source data. From the repository root, use Python 3.12 with SQLite enabled. The importer overwrites the current catalog. Check for local edits first.
+Everyday development uses [the committed database](../data/foods-v3.db). Rebuild only when reviewing or changing the source data. From the repository root, use Python 3.12 with SQLite enabled. The importer overwrites the current catalog. Check for local edits first.
 
 ```sh
 work=$(mktemp -d)
@@ -26,7 +26,7 @@ Before committing, compare changes to the [tests](../tests/core.test.ts), inspec
 
 ## Measures and nutrients
 
-The importer stores 13,897 household measures across 7,383 records. It uses the source amount, modifier and gram weight, excluding missing or nonpositive weights, NLEA descriptions and modifiers longer than 48 characters. A measure can describe more than one item. The listed weight applies to the entire printed amount. The nutrient mapping selects energy 1008, protein 1003, fiber 1079 and sodium 1093. Missing amounts are null. Formulas use edible grams. Nutrition labels retain a separate serving basis.
+The importer stores 13,897 household measures across 7,383 records. It uses the source amount, modifier and gram weight, excluding missing or nonpositive weights, NLEA descriptions and modifiers longer than 48 characters. A measure can describe more than one item. The listed weight applies to the entire printed amount. The nutrient mapping selects energy 1008, protein 1003, carbohydrate by difference 1005, total fat 1004, fiber 1079, saturated fatty acids 1258, total sugars 2000 and sodium 1093. The v3 database has carbohydrate and fat for all rows, saturated fat for 7,450 and total sugars for 6,007. The three [score checks](nutrition.md#what-the-pip-score-measures) can run on 7,055 records. Missing amounts are null. Formulas use edible grams. Nutrition labels retain a separate serving basis.
 
 ## Third-party materials
 
