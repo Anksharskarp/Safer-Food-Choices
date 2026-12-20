@@ -1,6 +1,6 @@
 # Prepare a Pip release
 
-Start with [current status](progress.md), [signing and ownership](signing.md) and the [test record](testing.md). Check the consoles before choosing new build numbers. Local development builds and store submissions have different signing requirements.
+For the exact local build, upload and external review steps, see [TestFlight](testflight.md). Start with [current status](progress.md), [signing and ownership](signing.md) and the [test record](testing.md). Check the consoles before choosing new build numbers. Local development builds and store submissions have different signing requirements.
 
 ## 1. Choose a candidate
 
@@ -33,7 +33,7 @@ Run the [hardware checklist](devices.md#hardware-acceptance) on iPhone and Andro
 1. In `ios/Pip.xcworkspace`, select Pip, Release for Archive and a generic iOS device. Choose **Product → Archive**. In Organizer, use Show in Finder to locate the new archive. Keep the distribution key in Keychain. No App Store Connect API key is required in the checkout.
 2. Before distributing, [complete the archive’s crash symbols](#crash-symbols). Validate the archive in Organizer and choose **Distribute App → App Store Connect**. Check the provider, team `3CWB876YY4`, bundle ID, version and Apple Distribution signing summary. Obtain approval before uploading. The standard option supports an internal group first. A build marked **TestFlight Internal Only** cannot be used for external testing or an App Store release. See [Apple’s distribution guide](https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases/).
 3. Choose one delivery method. Upload through Xcode, or export with App Store Connect distribution and [verify the IPA](signing.md#check-an-ipa-before-transporter) before using Transporter. Never send the device IPA. Wait for [processing](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/), review any warnings privately and resolve compliance prompts based on the actual build.
-4. In TestFlight, open [Internal Testing](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/) → **Pip Internal**. Check that the owner is the only tester. Automatic distribution is off. In Builds, add the approved build and confirm **Testing**. Open the build, save What to Test, check invitation status and [install on the phone](devices.md#testflight). Get explicit approval to change the audience.
+4. In TestFlight, open [Internal Testing](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/) → **Pip Internal**. Verify the tester list with the owner. Automatic distribution is off. In Builds, add the approved build and confirm **Testing**. Open the build, save What to Test, check invitation status and [install on the phone](devices.md#testflight). Get explicit approval to change the audience.
 5. For friends or other testers outside App Store Connect, use an [external group](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers/). Complete beta app information, feedback contact, review details and What to Test. Submit the first external build for TestFlight App Review. After approval, invite the intended testers by email. Keep public links off unless explicitly approved.
 
 Suggested **What to Test** text for Pip
@@ -47,7 +47,7 @@ A [TestFlight build](https://developer.apple.com/help/app-store-connect/test-a-b
 Run this from the root on the Mac that built the archive. Substitute the new archive path. The command checks the app and framework arm64 UUIDs, fills missing framework dSYMs and leaves the signed app untouched.
 
 ```sh
-bash scripts/ios-symbols.sh "dist/Pip-1.0.0-2.xcarchive"
+bash scripts/ios-symbols.sh "dist/Pip-1.0.0-3.xcarchive"
 ```
 
 The [script](../scripts/ios-symbols.sh) uses installed Expo and SDWebImage symbols and can fetch about 587 MiB of SHA-256-pinned release symbols from Maven Central for React Native 0.88.2 and Hermes 260318099.0.5. An optional second argument names an existing download directory for reuse. Default downloads are temporary. After upgrading dependencies, verify the new sources and hashes and recheck UUIDs. Never substitute a simulator slice. Retain the archive privately for crash analysis. Recovering missing symbols locally after upload does not update Apple’s copy.
@@ -62,6 +62,8 @@ Build a release Android App Bundle for the supported architectures with the appr
 
 | Local output | Intended use |
 | --- | --- |
+| `dist/Pip-1.0.0-3.xcarchive` | Build 3 for Xcode Organizer, with verified symbols |
+| `dist/Pip-AppStore-1.0.0-3.ipa` | Build 3 distribution export for Transporter if using that route |
 | `dist/Pip-1.0.0-2.xcarchive` | Retained Release archive with matching dSYMs |
 | `dist/Pip-AppStore-1.0.0-2.ipa` | Verified distribution export. Build 2 is already on TestFlight. |
 | `dist/Pip-iPhone-Development.ipa` | Private installation on provisioned phones. Keep the embedded device list private. |

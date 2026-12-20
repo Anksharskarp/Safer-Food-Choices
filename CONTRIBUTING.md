@@ -44,11 +44,14 @@ Run `npm run check:private` again after the last staging change, before committi
 | Recognition or OCR | Photo provenance, expected subject, raw candidates, accepted results, misses, an ambiguous example and a non-food control. Keep evaluation photos separate from tuning and store art. Check both native engines. |
 | Catalog or recipe | Source identifier, preparation, units, importer changes, stable IDs, links in both directions, substitutions and one hand-checked portion. Follow [data rules](docs/data.md). |
 | Journal or recommendations | Verify that only eaten food contributes, duplicate taps are harmless, changes persist and undo restores the suggestion. Test migration from existing data. |
+| Nutrition or scoring | Test actual amounts, units, missing values, portion changes and a recipe swap. Show how a user can trace each point. Check an upgrade with a populated diary and a label. Follow [nutrition rules](docs/nutrition.md). |
 | Native code or dependencies | Explain the need, license, binary-size effect and offline implications. Build a release on each affected target. Review permissions and disclosure changes. |
 
 For a kitchen smoke test, import a tomato, confirm it, open the toast, mark white beans available, follow beans to the mash and log a planned lunch. Verify a single entry after a double tap. Edit and undo lunch. Confirm that a different date remains unchanged.
 
 ## Quality bar for assisted work
+
+Keep [TestFlight](docs/testflight.md) notes specific to the build testers will receive. Separate on-device results from simulator evidence. Leave tester addresses, private contact details, review correspondence and invite links out of Git.
 
 The submitter owns every line, source, test result and asset. The same standard applies to work produced with a code assistant. Disclose substantial generated changes and the independent checks you performed. Reject any output you cannot explain or reproduce.
 

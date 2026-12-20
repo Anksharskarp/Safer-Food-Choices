@@ -1,6 +1,6 @@
 # Pip
 
-Pip is an offline food field guide for iPhone and Android. Confirm a photo, review a label, find recipes and plan or log meals. Search covers 7,793 USDA records and 69 original recipes. Photo suggestions cover 210 categories and need human confirmation.
+Pip is an offline food field guide for iPhone and Android. Confirm a photo, review a label, find recipes and plan or log meals. Search covers 7,793 USDA records and 69 original recipes. Compare foods per 100 g, check macros for a portion and see how [three nutrition checks](docs/nutrition.md) add up. Photo suggestions cover 210 categories and need human confirmation.
 
 ## First run
 
@@ -31,6 +31,6 @@ Then run the start command for your platform. Expect Scan to open. Tap Index and
 | Make and review a change | [Contributing](CONTRIBUTING.md) · [Protect secrets](SECURITY.md) · [Code map](docs/architecture.md) · [Design](docs/design.md) |
 | Change foods, recipes or scanning | [Data and licenses](docs/data.md) · [Recognition](docs/model.md) · [Nutrition](docs/nutrition.md) |
 | Install and test a build | [Device instructions](docs/devices.md) · [Test evidence](docs/testing.md) |
-| TestFlight | [Install the beta](docs/devices.md#testflight) · [Upload a build](docs/release.md#testflight) · [Check an IPA](docs/signing.md#check-an-ipa-before-transporter) |
+| TestFlight | [Install the beta](docs/devices.md#testflight) · [Build, upload and submit for external testing](docs/testflight.md) · [Check an IPA](docs/signing.md#check-an-ipa-before-transporter) |
 | Prepare a release | [Current status](docs/progress.md) · [Release checklist](docs/release.md) · [Store images](store/README.md) |
 | Rebuild or reclaim disk space | [Workspace cleanup](docs/workspace.md) |

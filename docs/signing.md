@@ -74,7 +74,7 @@ The 1.0.0 (1) device build used a wildcard development profile. The App Store ex
 Use a trusted local **App Store Connect** export. From the matching checkout on macOS with Xcode and Python 3 installed, run the following command with the new file path.
 
 ```sh
-python3 scripts/check-ipa.py dist/Pip-AppStore-1.0.0-2.ipa
+python3 scripts/check-ipa.py dist/Pip-AppStore-1.0.0-3.ipa
 ```
 
 The [check](../scripts/check-ipa.py) verifies the signed app and nested code, distribution identity, team, app ID, TestFlight entitlements, profile expiration and exact signing certificate inclusion. It checks the version and build against `app.json`. It extracts into a temporary directory and makes no changes to signing settings. A pass still requires checking build availability in App Store Connect. Skip Transporter if Xcode already uploaded the build.
